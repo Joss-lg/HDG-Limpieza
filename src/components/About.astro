@@ -1,0 +1,43 @@
+---
+// Sección 1: texto a la izquierda, foto a la derecha (split 6/6). Foto: public/images/calidad.webp
+const items = [
+	'Limpieza profunda y desinfección profesional en todo tipo de instalaciones.',
+	'Uso de técnicas ecoamigables que protegen el medio ambiente y la salud.',
+	'Equipo altamente capacitado para ofrecer un servicio eficiente y confiable.',
+	'Programas personalizados de mantenimiento para prolongar la vida útil de sus espacios.',
+];
+---
+
+<section class="section" id="acerca-de" aria-labelledby="acerca-de-h">
+	<div class="wrap grid grid--top fill">
+		<div class="span-6">
+			<div class="section-head">
+				<h2 id="acerca-de-h">Calidad y Saneamiento Ambiental Garantizados</h2>
+				<p>
+					En MANTENIMIENTO Y LIMPIEZA HGD, S.A. DE C.V. ofrecemos servicios especializados que aseguran espacios
+					limpios y saludables, adaptándonos a las necesidades de cada cliente para resultados excepcionales y
+					sostenibles.
+				</p>
+			</div>
+			<ul class="rows">
+				{
+					items.map((item) => (
+						<li>
+							<span class="rows__name">{item}</span>
+						</li>
+					))
+				}
+			</ul>
+			<div class="btn-row">
+				<a class="btn btn--secondary" href="#servicios"
+					>Conoce más<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"
+						><path class="m-arrow__stem" d="M1 6h8"></path><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"></path></svg
+					></a
+				>
+			</div>
+		</div>
+		<div class="frame frame--photo split__photo span-6 start-7">
+			<img class="frame__img" src="/images/calidad.webp" alt="" loading="lazy" data-source="client" data-subject="acerca de" />
+		</div>
+	</div>
+</section>

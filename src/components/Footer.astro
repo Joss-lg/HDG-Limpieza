@@ -1,0 +1,23 @@
+---
+// footer.closing (footer-dark): fila 1 el logo y el nombre puesto en grande sobre el fondo oscuro (sin foto),
+// fila 2 las redes. Los enlaces de redes esperan las URLs reales del cliente.
+const socials = [
+	{ label: 'Instagram', href: '#' },
+	{ label: 'Facebook', href: '#' },
+	{ label: 'X', href: '#' },
+];
+---
+
+<footer class="footer closing footer--dark ground-inverse" id="pie">
+	<div class="wrap">
+		<div class="closing__cta">
+			<img class="brand-logo brand-logo--lg" src="/images/logo-v4-1.webp" alt="" width="206" height="204" loading="lazy" />
+			<p class="closing__name">MANTENIMIENTO Y LIMPIEZA HGD, S.A. DE C.V.</p>
+		</div>
+		<div class="closing__links">
+			<nav class="footer__nav">
+				{socials.map((s) => <a class="link" href={s.href}>{s.label}</a>)}
+			</nav>
+		</div>
+	</div>
+</footer>

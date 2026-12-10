@@ -1,23 +1,113 @@
+---
+/*
+  Layout de la página, armado con el sistema de la skill design-taste-frontend (tasteskill 2.5).
+  El kit (system.css, system.js, motion, layout, moments) está copiado en public/assets/ y se carga
+  tal cual, como archivos planos: no se edita.
+  Paleta: los colores del logo del cliente por `start.mjs brand` (fondo #f7f7f4, tinta #16283c, acento
+  #187890). Tipografía elegida por el cliente: Instrument Serif para títulos e Inter (400 y 500) para
+  texto, botones y navegación, desde Google Fonts con display=swap.
+*/
+import '../styles/global.css';
+
+const title = 'MANTENIMIENTO Y LIMPIEZA HGD, S.A. DE C.V.';
+const description = 'Comprometidos con la calidad y el cuidado ambiental en cada servicio';
+---
+
 <!doctype html>
-<html lang="en">
+<html lang="es" data-type="service" data-radius="soft" data-buttons="block" data-motion>
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta name="twitter:card" content="summary_large_image" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
+		<meta name="theme-color" content="#16283c" />
+		<!-- <link rel="canonical" href="https://[dominio del cliente]/"> -->
+		<meta name="site-kind" content="other" />
+		<meta name="page-type" content="service" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
+
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap"
+			rel="stylesheet"
+		/>
+		<link rel="stylesheet" href="/assets/system.css" />
+		<link rel="stylesheet" href="/assets/ui/cards.css" />
+		<link rel="stylesheet" href="/assets/motion/motion.css" />
+		<link rel="stylesheet" href="/assets/layout/layout.css" />
+		<link rel="stylesheet" href="/assets/icons/icon.css" />
+		<style is:inline>
+			:root {
+				--p-bg: #f7f7f4; --p-surface: #eaebea; --p-ink: #16283c; --p-muted: #5d6a78;
+				--p-accent: #187890; --p-accent-ink: #f7f7f4; --p-action: #187890; --p-action-ink: #f7f7f4;
+				--p-inv-bg: #16283c; --p-inv-surface: #233448; --p-inv-ink: #f7f7f4; --p-inv-muted: #9aa2aa;
+				--p-inv-accent: #f7f7f4; --p-inv-accent-ink: #16283c; --p-inv-action: #f7f7f4; --p-inv-action-ink: #16283c;
+				--font-display: "Instrument Serif", Georgia, serif;
+				--font-text: "Inter", system-ui, sans-serif;
+				--display-weight: 400;
+				--display-tracking: -0.02em;
+				--display-tracking-xl: -0.03em;
+				--ly-scale: 1.06;
+			}
+		</style>
+
+		<!-- la guarda de los momentos (moments.md) -->
+		<script is:inline>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+		<link rel="modulepreload" href="/assets/moments/moments.js" />
+		<link rel="modulepreload" href="/assets/moments/lib.js" />
+		<link rel="modulepreload" href="/assets/moments/pinned-chapters/moment.js" />
+		<link rel="modulepreload" href="/assets/moments/word-highlight/moment.js" />
+		<!-- revelado escalonado al hacer scroll (pedido por el cliente): solo con script y sin movimiento
+		     reducido; sin script, o con movimiento reducido, todo se ve desde el principio -->
+		<script is:inline>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('rv-js')</script>
 	</head>
 	<body>
+		<!-- type: service
+		     deal: hero split, nav nav-centre, close close-photo, footer footer-dark, rhythm space, buttons block,
+		     mark arc (reemplazada por el logo del cliente), grounds ninguno; type Instrument Serif + Inter (cliente)
+		     moments: pinned-chapters en #expertos (Sección 4), word-highlight en #testimonios (Sección 5)
+		     Excepciones pedidas por el cliente sobre las reglas de la skill: hero a pantalla completa con overlay
+		     oscuro sobre la foto, header transparente sobre el hero que se vuelve sólido al bajar, fondos
+		     alternos (claro, gris, azul marino, foto), tarjetas que suben con sombra al pasar el cursor,
+		     entrada del hero palabra por palabra, revelado escalonado de cada elemento al hacer scroll,
+		     header compacto con desenfoque; paleta de tres colores tomada del logo (start.mjs brand). -->
+		<script is:inline>
+			// una foto que aún no existe en public/images/ se oculta y deja ver el fondo neutro de su marco
+			addEventListener('error', (e) => { const t = e.target; if (t instanceof HTMLImageElement) t.classList.add('is-missing'); }, true);
+		</script>
 		<slot />
+		<script is:inline type="module" src="/assets/system.js"></script>
+		<script is:inline type="module" src="/assets/motion/motion.js"></script>
+		<script is:inline type="module" src="/assets/layout/layout.js"></script>
+		<script is:inline>
+			// revelado escalonado (pedido por el cliente): títulos, párrafos, filas, tarjetas, fotos y datos de
+			// cada sección (menos el hero y las de los momentos) entran desde abajo con fade-in, una vez.
+			// Los que entran en pantalla a la vez se escalonan 90 ms entre sí, en orden de lectura.
+			if (document.documentElement.classList.contains('rv-js')) {
+				const sel = [
+					'.section-head > *', '.wrap > h2', '.rows > li', '.btn-row', '.card', '.split__photo',
+					'.contact-lines > p', '.contact-lines__row > p', '.wall__item', '.closing__cta > *', '.closing__links',
+				].join(',');
+				const scopes = document.querySelectorAll('main > section:not(.hero):not([data-moment]), footer.closing');
+				const items = [...scopes].flatMap((s) => [...s.querySelectorAll(sel)]);
+				const io = new IntersectionObserver((entries) => {
+					const hits = entries.filter((e) => e.isIntersecting).map((e) => e.target);
+					hits.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+					hits.forEach((el, i) => {
+						el.style.setProperty('--rv-d', `${Math.min(i, 6) * 90}ms`);
+						el.classList.add('is-in');
+						io.unobserve(el);
+					});
+				}, { rootMargin: '0px 0px -8% 0px' });
+				items.forEach((el) => { el.classList.add('rv-item'); io.observe(el); });
+			}
+		</script>
 	</body>
 </html>
-
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>

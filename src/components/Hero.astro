@@ -1,0 +1,26 @@
+---
+// Hero a pantalla completa (pedido por el cliente): hero.webp de fondo, un overlay oscuro en el azul de la
+// paleta y el título grande en blanco abajo a la izquierda.
+// Entrada (pedida por el cliente, global.css): el título aparece palabra por palabra, subiendo con fade-in,
+// y la foto pasa de 1.05 a 1 en 1.5 s. El texto no cambia: solo se envuelve cada palabra en un <span>.
+const title = 'Profesionales en saneamiento y mantenimiento ambiental';
+const words = title.split(' ');
+---
+
+<section class="hero hero--full" aria-labelledby="hero-h">
+	<img class="hero__bg" src="/images/hero.webp" alt="" fetchpriority="high" data-source="client" data-subject="hero" />
+	<div class="hero__veil" aria-hidden="true"></div>
+	<div class="wrap">
+		<div class="hero-text hero__content">
+			<h1 id="hero-h">{words.map((w, i) => (<><span class="hw" style={`--i:${i}`}>{w}</span>{i < words.length - 1 ? ' ' : ''}</>))}</h1>
+			<p class="hero__lead">Comprometidos con la calidad y el cuidado ambiental en cada servicio</p>
+			<div class="btn-row">
+				<a class="btn btn--primary" href="#acerca-de"
+					>Conoce más<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"
+						><path class="m-arrow__stem" d="M1 6h8"></path><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"></path></svg
+					></a
+				>
+			</div>
+		</div>
+	</div>
+</section>

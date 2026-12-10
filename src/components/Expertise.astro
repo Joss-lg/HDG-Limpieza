@@ -1,0 +1,44 @@
+---
+// Sección 4 con el momento dealt pinned-chapters: la sección se sostiene dos pantallas mientras cada
+// tarjeta se abre y la foto de la derecha cambia a la suya.
+// Fotos: las de los servicios (industrial.webp, saneamiento.webp, residencial.webp), las únicas del cliente.
+const cards = [
+	{
+		title: 'Limpieza industrial avanzada',
+		text: 'Ofrecemos servicios especializados que garantizan ambientes libres de contaminantes y seguros para tu equipo de trabajo.',
+		img: '/images/industrial.webp',
+	},
+	{
+		title: 'Mantenimiento ambiental',
+		text: 'Optimizamos el cuidado de tus instalaciones para prolongar su vida útil y mejorar su rendimiento diario.',
+		img: '/images/saneamiento.webp',
+	},
+	{
+		title: 'Soluciones residenciales',
+		text: 'Transformamos tu hogar con limpieza profunda y saneamiento que cuidan la salud de tu familia y el medio ambiente.',
+		img: '/images/residencial.webp',
+	},
+];
+---
+
+<section class="section" id="expertos" style="--h: 2" data-moment="pinned-chapters" aria-labelledby="expertos-h">
+	<div class="wrap mo-pc__grid">
+		<div class="mo-pc__text">
+			<h2 id="expertos-h">Expertos en limpieza y saneamiento que impulsan tu entorno empresarial.</h2>
+			<ol class="mo-pc__steps">
+				{
+					cards.map((c) => (
+						<li class="mo-pc__step">
+							<h3>{c.title}</h3>
+							<p>{c.text}</p>
+							<figure class="mo-pc__visual">
+								<img src={c.img} alt="" width="1800" height="1200" loading="lazy" data-source="client" data-subject={c.title} />
+							</figure>
+						</li>
+					))
+				}
+			</ol>
+		</div>
+		<div class="mo-pc__visuals frame"></div>
+	</div>
+</section>

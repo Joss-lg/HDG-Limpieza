@@ -1,0 +1,40 @@
+---
+// nav-centre: el logo y el nombre a la izquierda, las cuatro palabras al centro (en el orden del brief)
+const links = [
+	{ href: '#acerca-de', label: 'Acerca de' },
+	{ href: '#contacto', label: 'Contacto' },
+	{ href: '#galeria', label: 'Galería' },
+	{ href: '#servicios', label: 'Servicios' },
+];
+---
+
+<header class="nav nav--centre">
+	<div class="wrap nav__bar">
+		<a class="nav__logo" href="#top"
+			><img class="brand-logo" src="/images/logo-v4-1.webp" alt="" width="206" height="204" />MANTENIMIENTO Y LIMPIEZA HGD, S.A. DE C.V.</a
+		>
+		<nav class="nav__links">
+			{
+				links.map((link) => (
+					<div class="nav__item">
+						<a class="nav__link" href={link.href}>
+							{link.label}
+						</a>
+					</div>
+				))
+			}
+		</nav>
+	</div>
+</header>
+<script is:inline>
+	// header fijo (pedido por el cliente): transparente con texto blanco arriba del todo, sobre el hero;
+	// al hacer scroll se vuelve compacto, con fondo blanco translúcido y desenfoque. Sin script queda sólido.
+	(() => {
+		const nav = document.querySelector('.nav');
+		const update = () => nav.classList.toggle('is-top', scrollY < 24);
+		update();
+		addEventListener('DOMContentLoaded', update);
+		addEventListener('scroll', update, { passive: true });
+		addEventListener('resize', update);
+	})();
+</script>

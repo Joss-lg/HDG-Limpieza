@@ -1,0 +1,20 @@
+---
+// Galería: solo fotos, sin texto (el brief no da textos para ella). Usa las imágenes que ya tiene el
+// cliente, de borde a borde de la pantalla (pedido por el cliente):
+// cuatro columnas en escritorio, dos por fila en tableta y móvil.
+const photos = ['/images/calidad.webp', '/images/industrial.webp', '/images/saneamiento.webp', '/images/residencial.webp'];
+---
+
+<section class="section gallery" id="galeria">
+	<div class="wrap gallery__wrap">
+		<div class="wall">
+			{
+				photos.map((src) => (
+					<figure class="wall__item">
+						<img src={src} alt="" loading="lazy" data-source="client" data-subject="galería" />
+					</figure>
+				))
+			}
+		</div>
+	</div>
+</section>

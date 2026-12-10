@@ -1,0 +1,49 @@
+---
+// Sección 2 y los tres servicios, sobre la banda gris: tres tarjetas enlazadas a #contacto, cada una con su
+// foto; al pasar el cursor suben 6px, la foto hace zoom y crece la sombra (pedido por el cliente).
+// Bajo el título, una línea decorativa del color de acento que se dibuja al entrar en pantalla (sin texto).
+// Fotos: public/images/industrial.webp, saneamiento.webp, residencial.webp
+const services = [
+	{
+		title: 'Limpieza Industrial',
+		text: 'Soluciones adaptadas a las demandas específicas de tu industria para un ambiente seguro y limpio.',
+		img: '/images/industrial.webp',
+	},
+	{
+		title: 'Saneamiento Ambiental',
+		text: 'Implementamos técnicas avanzadas para mantener espacios saludables y libres de contaminantes.',
+		img: '/images/saneamiento.webp',
+	},
+	{
+		title: 'Mantenimiento Residencial',
+		text: 'Servicios integrales que garantizan un entorno impecable y armonioso en tu hogar.',
+		img: '/images/residencial.webp',
+	},
+];
+---
+
+<section class="section ground-surface" id="servicios" aria-labelledby="servicios-h">
+	<div class="wrap">
+		<div class="section-head">
+			<h2 id="servicios-h">Compromiso con la excelencia y el cuidado ambiental</h2>
+			<span class="deco-line" aria-hidden="true"></span>
+			<p>
+				Descubre nuestra amplia gama de servicios especializados en limpieza y saneamiento, garantizando siempre la
+				máxima calidad y tu completa satisfacción.
+			</p>
+		</div>
+		<div class="grid">
+			{
+				services.map((s) => (
+					<a class="card card--open card--service span-4" href="#contacto">
+						<div class="panel panel--top">
+							<img class="frame__img" src={s.img} alt="" loading="lazy" data-source="client" data-subject={s.title} />
+						</div>
+						<h3>{s.title}</h3>
+						<p>{s.text}</p>
+					</a>
+				))
+			}
+		</div>
+	</div>
+</section>
