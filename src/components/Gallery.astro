@@ -2,16 +2,25 @@
 // Galería: solo fotos, sin texto (el brief no da textos para ella). Usa las imágenes que ya tiene el
 // cliente, de borde a borde de la pantalla (pedido por el cliente):
 // cuatro columnas en escritorio, dos por fila en tableta y móvil.
-const photos = ['/images/calidad.webp', '/images/industrial.webp', '/images/saneamiento.webp', '/images/residencial.webp'];
+// Cada foto abre el panel ampliable (Lightbox.astro) con el título y el texto que ya tiene en la página:
+// calidad con la Sección 1; industrial, saneamiento y residencial con su tarjeta de Servicios.
+const photos = [
+	{ src: '/images/calidad.webp', title: 'acerca-de-h', text: 'acerca-de-p' },
+	{ src: '/images/industrial.webp', title: 'srv-industrial', text: 'srv-industrial-p' },
+	{ src: '/images/saneamiento.webp', title: 'srv-saneamiento', text: 'srv-saneamiento-p' },
+	{ src: '/images/residencial.webp', title: 'srv-residencial', text: 'srv-residencial-p' },
+];
 ---
 
 <section class="section gallery" id="galeria">
 	<div class="wrap gallery__wrap">
 		<div class="wall">
 			{
-				photos.map((src) => (
+				photos.map((p) => (
 					<figure class="wall__item">
-						<img src={src} alt="" loading="lazy" data-source="client" data-subject="galería" />
+						<button class="lb-trigger" type="button" aria-labelledby={p.title} data-lb-title={p.title} data-lb-text={p.text}>
+							<img src={p.src} alt="" loading="lazy" data-source="client" data-subject="galería" />
+						</button>
 					</figure>
 				))
 			}

@@ -1,26 +1,247 @@
 ---
-// Hero a pantalla completa (pedido por el cliente): hero.webp de fondo, un overlay oscuro en el azul de la
-// paleta y el título grande en blanco abajo a la izquierda.
-// Entrada (pedida por el cliente, global.css): el título aparece palabra por palabra, subiendo con fade-in,
-// y la foto pasa de 1.05 a 1 en 1.5 s. El texto no cambia: solo se envuelve cada palabra en un <span>.
+// Hero como escena 3D a pantalla completa (pedido por el cliente), sobre fondo crema y sin foto.
+// Capas (escritorio y celular): el frasco 3D (lienzo, z-index 2) va detrás; el título, el subtítulo y
+// "Conoce más" (z-index 3) van delante, así el frasco nunca tapa letras. El frasco es el mismo modelo de la
+// Sección 5 (src/scripts/sprayer.ts), pero con su propia escena.
+// Entrada (solo con movimiento): cuando el frasco 3D aparece da una vuelta completa rápida y frena hasta su
+// giro lento (empieza y termina en la misma pose que la imagen fija, así el cambio no se nota).
+// Entrada (solo con movimiento): cuando el frasco 3D aparece da una vuelta completa rápida y frena hasta su
+// giro lento (empieza y termina en la misma pose que la imagen fija, así el cambio no se nota).
+// Bucle (solo con movimiento): el frasco flota (sube y baja 8px en 4 s, su sombra se aclara un poco al subir)
+// y gira lento y continuo.
+// Scroll (scrub, solo con movimiento y en escritorio): mientras el hero sale de pantalla, el frasco se
+// desplaza hacia la izquierda y se acerca al centro, por detrás del título, que se queda en su lugar. El hero
+// no se fija: el trigger solo lee el scroll y termina cuando el hero ya salió (no toca el fijado de la
+// Sección 5, que es CSS sticky). En celular el frasco queda debajo del título, sin desplazarse.
+// Entrada (motion.ts): el título aparece letra por letra (0.03 s por letra); después el subtítulo y el botón.
+// Rendimiento: al abrir la página se ve una imagen fija del frasco (public/images/frasco.webp, generada con
+// este mismo modelo, en la misma posición). Three.js se descarga cuando la página terminó de cargar y el hero
+// está cerca de la pantalla; cuando el frasco 3D está listo, la imagen se desvanece y el lienzo aparece.
+// Equipos débiles (sin WebGL, con menos de 4 GB de memoria según navigator.deviceMemory) y movimiento
+// reducido: se queda la imagen fija, sin Three.js. Si GSAP no carga, el frasco 3D queda quieto a la derecha.
+import fs from 'node:fs';
+import path from 'node:path';
+
 const title = 'Profesionales en saneamiento y mantenimiento ambiental';
 const words = title.split(' ');
+
+const modelsDir = path.join(process.cwd(), 'public', 'models');
+const modelFile = fs.existsSync(modelsDir) ? fs.readdirSync(modelsDir).find((f) => /\.(glb|gltf)$/i.test(f)) : undefined;
+const modelUrl = modelFile ? `/models/${modelFile}` : '';
 ---
 
-<section class="hero hero--full" aria-labelledby="hero-h">
-	<img class="hero__bg" src="/images/hero.webp" alt="" fetchpriority="high" data-source="client" data-subject="hero" />
-	<div class="hero__veil" aria-hidden="true"></div>
-	<div class="wrap">
-		<div class="hero-text hero__content">
-			<h1 id="hero-h">{words.map((w, i) => (<><span class="hw" style={`--i:${i}`}>{w}</span>{i < words.length - 1 ? ' ' : ''}</>))}</h1>
-			<p class="hero__lead">Comprometidos con la calidad y el cuidado ambiental en cada servicio</p>
-			<div class="btn-row">
-				<a class="btn btn--primary" href="#acerca-de"
-					>Conoce más<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"
-						><path class="m-arrow__stem" d="M1 6h8"></path><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"></path></svg
-					></a
-				>
+<section class="hero hero--full hero--3d" aria-labelledby="hero-h" data-model={modelUrl}>
+	<div class="hero__pin">
+		<div class="hero__stillbox" aria-hidden="true">
+			<img class="hero__still" src="/images/frasco.webp" alt="" width="750" height="837" fetchpriority="high" decoding="async" />
+		</div>
+		<canvas class="hero__canvas" aria-hidden="true"></canvas>
+		<div class="wrap">
+			<div class="hero-text hero__content">
+				<h1 id="hero-h">{words.map((w, i) => (<><span class="hwm"><span class="hw">{w}</span></span>{i < words.length - 1 ? ' ' : ''}</>))}</h1>
+				<p class="hero__lead">Comprometidos con la calidad y el cuidado ambiental en cada servicio</p>
+				<div class="btn-row">
+					<a class="btn btn--primary" href="#calidad"
+						>Conoce más<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"
+							><path class="m-arrow__stem" d="M1 6h8"></path><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"></path></svg
+						></a
+					>
+				</div>
 			</div>
 		</div>
 	</div>
 </section>
+
+<script>
+	const hero = document.querySelector<HTMLElement>('.hero--3d');
+	const canvas = hero?.querySelector<HTMLCanvasElement>('.hero__canvas');
+
+	const hasWebGL = () => {
+		try {
+			const c = document.createElement('canvas');
+			return !!(c.getContext('webgl2') || c.getContext('webgl'));
+		} catch {
+			return false;
+		}
+	};
+
+	// equipo débil o movimiento reducido: solo la imagen fija del frasco
+	const lowMemory = ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) < 4;
+	const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	if (hero && canvas) {
+		if (!hasWebGL() || lowMemory || reducedMotion) hero.classList.add('is-fallback');
+		else {
+			// Three.js no entra en la carga inicial: se pide cuando la página terminó de cargar, en un momento
+			// libre, y solo si el hero está cerca de la pantalla
+			const later = () => {
+				const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: object) => number }).requestIdleCallback;
+				const go = () => {
+					const near = new IntersectionObserver(
+						(entries) => {
+							if (!entries.some((e) => e.isIntersecting)) return;
+							near.disconnect();
+							start(hero, canvas).catch(() => hero.classList.add('is-fallback'));
+						},
+						{ rootMargin: '100% 0px' },
+					);
+					near.observe(hero);
+				};
+				if (idle) idle(go, { timeout: 1500 });
+				else setTimeout(go, 200);
+			};
+			if (document.readyState === 'complete') later();
+			else addEventListener('load', later, { once: true });
+		}
+	}
+
+	async function start(hero: HTMLElement, canvas: HTMLCanvasElement) {
+		const THREE = await import('three');
+		const { RoundedBoxGeometry } = await import('three/examples/jsm/geometries/RoundedBoxGeometry.js');
+		const { RoomEnvironment } = await import('three/examples/jsm/environments/RoomEnvironment.js');
+		const { loadModel, buildSprayer } = await import('../scripts/sprayer');
+		// GSAP mueve el frasco; si no carga, el frasco se dibuja igual, quieto a la derecha
+		const gsap = (await import('../scripts/motion').catch(() => null))?.gsap;
+
+		const small = matchMedia('(max-width: 1023px), (pointer: coarse)');
+
+		// celulares y tablets: pixelRatio de 1.25 como máximo, sin suavizado de bordes en pantallas de alta densidad
+		// (casi no se nota) y el giro a 30 cuadros por segundo; escritorio: 2 y con suavizado
+		const renderer = new THREE.WebGLRenderer({
+			canvas,
+			antialias: !(small.matches && devicePixelRatio >= 2),
+			alpha: true,
+			powerPreference: small.matches ? 'default' : 'high-performance',
+		});
+		renderer.setPixelRatio(Math.min(devicePixelRatio, small.matches ? 1.25 : 2));
+		renderer.outputColorSpace = THREE.SRGBColorSpace;
+		renderer.toneMapping = THREE.ACESFilmicToneMapping;
+		renderer.toneMappingExposure = 1.05;
+		renderer.shadowMap.enabled = true;
+		renderer.shadowMap.type = THREE.PCFShadowMap;
+
+		const scene = new THREE.Scene();
+		const pmrem = new THREE.PMREMGenerator(renderer);
+		scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+		pmrem.dispose();
+
+		const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+		const target = new THREE.Vector3();
+
+		// la misma luz que la Sección 5: cielo y suelo, y una luz principal con sombra suave
+		scene.add(new THREE.HemisphereLight(0xffffff, 0xc9d3dc, 0.7));
+		const key = new THREE.DirectionalLight(0xffffff, 1.8);
+		key.position.set(3.5, 7, 5);
+		key.castShadow = true;
+		key.shadow.mapSize.set(small.matches ? 512 : 1024, small.matches ? 512 : 1024);
+		Object.assign(key.shadow.camera, { left: -8, right: 8, top: 6, bottom: -2, near: 1, far: 20 });
+		key.shadow.radius = 6;
+		key.shadow.bias = -0.0005;
+		scene.add(key);
+
+		const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.14 }));
+		floor.rotation.x = -Math.PI / 2;
+		floor.receiveShadow = true;
+		scene.add(floor);
+
+		const object = (await loadModel(THREE, hero.dataset.model)) ?? buildSprayer(THREE, RoundedBoxGeometry);
+		object.traverse((o) => {
+			if ((o as import('three').Mesh).isMesh) {
+				o.castShadow = true;
+				o.receiveShadow = true;
+			}
+		});
+		const pivot = new THREE.Group();
+		pivot.add(object);
+		scene.add(pivot);
+
+		// encuadre: en escritorio el frasco va grande, a la derecha del título; en celular, más chico y en la
+		// mitad de abajo, debajo del título
+		let edge = 3;
+		let tall = false;
+		const resize = () => {
+			const w = canvas.clientWidth;
+			const h = canvas.clientHeight;
+			if (!w || !h) return;
+			renderer.setSize(w, h, false);
+			camera.aspect = w / h;
+			tall = camera.aspect < 1;
+			const s = tall ? 0.9 : 1.25;
+			pivot.scale.setScalar(s);
+			target.set(0, tall ? 3.7 : 1.55 * s, 0);
+			camera.position.set(0, target.y + 0.9, tall ? 15 : 12);
+			camera.lookAt(target);
+			camera.updateProjectionMatrix();
+			const dist = camera.position.distanceTo(target);
+			const halfWidth = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist * camera.aspect;
+			edge = Math.max(0, halfWidth - (tall ? 1.05 : 1.4));
+			render();
+		};
+
+		// "bob" va de 0 a 1 y vuelve (sube 8px, 4 s ida y vuelta), "spin" es el giro continuo, "shift" va de 0
+		// (a la derecha del título) a 1 (cerca del centro) con el scroll del hero
+		// "intro" va de 0 a 1 en la entrada: una vuelta completa que frena
+		const pose = { bob: 0, shift: 0, intro: 1 };
+		let spin = 0;
+		const shadow = floor.material as import('three').ShadowMaterial;
+		const unitsPerPx = () => {
+			const dist = camera.position.distanceTo(target);
+			return (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist) / Math.max(canvas.clientHeight, 1);
+		};
+
+		function render() {
+			const x = tall ? 0 : THREE.MathUtils.lerp(edge * 0.8, edge * 0.15, pose.shift);
+			pivot.position.set(x, pose.bob * 8 * unitsPerPx(), 0);
+			pivot.rotation.set(0, spin - 0.5 - (1 - pose.intro) * Math.PI * 2, 0);
+			shadow.opacity = 0.14 * (1 - 0.3 * pose.bob);
+			renderer.render(scene, camera);
+		}
+
+		let visible = true;
+		const mm = gsap?.matchMedia();
+		if (gsap && mm) {
+			const minGap = small.matches ? 1000 / 30 : 0;
+			let last = 0;
+			const tick = (time: number) => {
+				if (!visible) return;
+				spin += gsap.ticker.deltaRatio(60) * 0.006; // unos 0.36 rad por segundo: una vuelta en ~17 s
+				if (time * 1000 - last < minGap) return;
+				last = time * 1000;
+				render();
+			};
+			mm.add('(prefers-reduced-motion: no-preference)', () => {
+				gsap.fromTo(pose, { intro: 0 }, { intro: 1, duration: 2, ease: 'power3.out' });
+				gsap.fromTo(pose, { intro: 0 }, { intro: 1, duration: 2, ease: 'power3.out' });
+				gsap.fromTo(pose, { bob: 0 }, { bob: 1, duration: 2, ease: 'sine.inOut', repeat: -1, yoyo: true });
+				gsap.fromTo(
+					pose,
+					{ shift: 0 },
+					{ shift: 1, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } },
+				);
+				gsap.ticker.add(tick);
+				return () => {
+					gsap.ticker.remove(tick);
+					Object.assign(pose, { bob: 0, shift: 0, intro: 1 });
+					spin = 0;
+					render();
+				};
+			});
+		}
+		// solo se dibuja mientras el hero está en pantalla
+		new IntersectionObserver((entries) => {
+			visible = entries.some((e) => e.isIntersecting);
+		}).observe(hero);
+		new ResizeObserver(resize).observe(canvas);
+
+		// limpieza al desmontar
+		addEventListener('pagehide', (e) => {
+			if (e.persisted) return;
+			mm?.revert();
+			renderer.dispose();
+		});
+
+		resize();
+		// el lienzo aparece y la imagen fija se desvanece cuando el primer cuadro ya está dibujado
+		requestAnimationFrame(() => hero.classList.add('is-3d'));
+	}
+</script>

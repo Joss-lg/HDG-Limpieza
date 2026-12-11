@@ -1,19 +1,21 @@
 ---
-// Sección 3 sin foto: la banda oscura (azul marino de la paleta) y los datos de contacto puestos
-// en grande, exactamente como los dio el cliente.
+// Sección 3 en la banda oscura (azul marino de la paleta): los datos de contacto en grande, exactamente
+// como los dio el cliente, y en la otra columna hero.webp (pedido por el cliente: una sección con poco
+// texto va acompañada de una imagen; hero.webp era la única foto que aparecía una sola vez).
 ---
 
 <section class="section ground-inverse" id="contacto" aria-labelledby="contacto-h">
-	<div class="wrap">
-		<h2 id="contacto-h">Servicios integrales de mantenimiento y limpieza</h2>
-		<address class="contact-lines">
-			<p class="contact-lines__address">Calle 32 N° 15, cp. 57210 Cd. Nezahualcoyotl</p>
-			<div class="grid contact-lines__row">
-				<p class="span-6"><a class="link" href="tel:+525580360457">+52 55 8036 0457</a></p>
-				<p class="span-6 start-7">
-					<a class="link" href="mailto:contacto@mantenimientoylimpiezahgd.com">contacto@mantenimientoylimpiezahgd.com</a>
-				</p>
-			</div>
-		</address>
+	<div class="wrap grid grid--top contact">
+		<div class="span-7 contact__text">
+			<h2 id="contacto-h">Servicios integrales de mantenimiento y limpieza</h2>
+			<address class="contact-lines">
+				<p class="contact-lines__address">Calle 32 N° 15, cp. 57210 Cd. Nezahualcoyotl</p>
+				<p><a class="link" href="tel:+525580360457">+52 55 8036 0457</a></p>
+				<p><a class="link" href="mailto:contacto@mantenimientoylimpiezahgd.com">contacto@mantenimientoylimpiezahgd.com</a></p>
+			</address>
+		</div>
+		<div class="frame frame--photo contact__photo span-5 start-8">
+			<img class="frame__img" src="/images/hero.webp" alt="" loading="lazy" data-source="client" data-subject="contacto" />
+		</div>
 	</div>
 </section>

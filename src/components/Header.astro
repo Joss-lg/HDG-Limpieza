@@ -1,5 +1,17 @@
 ---
-// nav-centre: el logo y el nombre a la izquierda, las cuatro palabras al centro (en el orden del brief)
+// Header fijo (pedido por el cliente), solo con textos que ya existen en la página:
+// - el logo (56px) y el nombre en Instrument Serif a la izquierda; los cuatro enlaces al centro, con un
+//   subrayado que se dibuja de izquierda a derecha al pasar el cursor; "Conoce más" a la derecha, con el
+//   estilo del botón del hero, hacia #servicios.
+// - arriba del todo es transparente con texto blanco sobre el hero; al hacer scroll se compacta y el fondo
+//   pasa a blanco translúcido con desenfoque (GSAP: el fondo se encoge, la barra sube y el logo se reduce).
+// - bajo 1024px, un botón de menú (solo el icono; "Menú" es su nombre para lectores de pantalla, aprobado
+//   por el cliente) abre los cuatro enlaces a pantalla completa (GSAP). Se cierra con el mismo botón, con
+//   Esc o al elegir un enlace; mientras está abierto, el resto de la página queda inerte.
+//   Cada enlace lleva un número pequeño (1 a 4, oculto para lectores de pantalla) y un separador de 1 px; al
+//   abrir entran uno tras otro desde la izquierda (0.08 s entre cada uno) y al cerrar se invierte.
+// Con movimiento reducido no hay desplazamiento: el header cambia de estado y los enlaces del menú solo
+// aparecen y desaparecen con opacidad.
 const links = [
 	{ href: '#acerca-de', label: 'Acerca de' },
 	{ href: '#contacto', label: 'Contacto' },
@@ -8,33 +20,147 @@ const links = [
 ];
 ---
 
-<header class="nav nav--centre">
-	<div class="wrap nav__bar">
-		<a class="nav__logo" href="#top"
-			><img class="brand-logo" src="/images/logo-v4-1.webp" alt="" width="206" height="204" />MANTENIMIENTO Y LIMPIEZA HGD, S.A. DE C.V.</a
+<header class="nav hdr is-top">
+	<span class="hdr__bg" aria-hidden="true"></span>
+	<div class="wrap hdr__bar">
+		<a class="hdr__brand" href="#top"
+			><img class="brand-logo hdr__logo" src="/images/logo-v4-1.webp" alt="" width="206" height="204" /><span
+				class="hdr__name">MANTENIMIENTO Y LIMPIEZA HGD, S.A. DE C.V.</span
+			></a
 		>
-		<nav class="nav__links">
+		<nav class="hdr__links">
 			{
 				links.map((link) => (
-					<div class="nav__item">
-						<a class="nav__link" href={link.href}>
-							{link.label}
-						</a>
-					</div>
+					<a class="hdr__link" href={link.href}>
+						{link.label}
+					</a>
+				))
+			}
+		</nav>
+		<a class="btn btn--primary hdr__cta" href="#servicios"
+			>Conoce más<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"
+				><path class="m-arrow__stem" d="M1 6h8"></path><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"></path></svg
+			></a
+		>
+		<button class="hdr__toggle" type="button" aria-label="Menú" aria-expanded="false" aria-controls="hdr-menu">
+			<span class="hdr__line"></span>
+			<span class="hdr__line"></span>
+			<span class="hdr__line"></span>
+		</button>
+	</div>
+	<div class="hdr__menu" id="hdr-menu" hidden>
+		<nav class="wrap hdr__menu-links">
+			{
+				links.map((link, i) => (
+					<a class="hdr__menu-link" href={link.href}>
+						<span class="hdr__menu-num" aria-hidden="true">
+							{i + 1}
+						</span>
+						<span class="hdr__menu-label">{link.label}</span>
+					</a>
 				))
 			}
 		</nav>
 	</div>
 </header>
-<script is:inline>
-	// header fijo (pedido por el cliente): transparente con texto blanco arriba del todo, sobre el hero;
-	// al hacer scroll se vuelve compacto, con fondo blanco translúcido y desenfoque. Sin script queda sólido.
-	(() => {
-		const nav = document.querySelector('.nav');
-		const update = () => nav.classList.toggle('is-top', scrollY < 24);
-		update();
-		addEventListener('DOMContentLoaded', update);
-		addEventListener('scroll', update, { passive: true });
-		addEventListener('resize', update);
-	})();
+
+<script>
+	import { gsap } from '../scripts/motion';
+
+	const nav = document.querySelector<HTMLElement>('.hdr');
+	if (nav) {
+		const bg = nav.querySelector<HTMLElement>('.hdr__bg')!;
+		const bar = nav.querySelector<HTMLElement>('.hdr__bar')!;
+		const logo = nav.querySelector<HTMLElement>('.hdr__logo')!;
+		const toggle = nav.querySelector<HTMLButtonElement>('.hdr__toggle')!;
+		const menu = nav.querySelector<HTMLElement>('.hdr__menu')!;
+		const menuLinks = [...nav.querySelectorAll<HTMLElement>('.hdr__menu-link')];
+		const [l1, l2, l3] = [...toggle.querySelectorAll<HTMLElement>('.hdr__line')];
+		const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+		const ease = 'power3.out';
+		const num = (name: string) => parseFloat(getComputedStyle(nav).getPropertyValue(name)) || 0;
+
+		/* ---------------------------------------------------------------- compactar al hacer scroll */
+		let compact: boolean | null = null;
+		const setCompact = (on: boolean, instant = false) => {
+			if (on === compact && !instant) return;
+			compact = on;
+			nav.classList.toggle('is-top', !on);
+			const d = instant || reduced.matches ? 0 : 0.5;
+			gsap.to(bg, { opacity: on ? 1 : 0, scaleY: on ? num('--hdr-k') : 1, duration: d, ease, overwrite: 'auto' });
+			gsap.to(bar, { y: on ? num('--hdr-lift') : 0, duration: d, ease, overwrite: 'auto' });
+			gsap.to(logo, { scale: on ? num('--hdr-logo') : 1, duration: d, ease, overwrite: 'auto' });
+		};
+		setCompact(scrollY > 24, true);
+		addEventListener('scroll', () => setCompact(scrollY > 24), { passive: true });
+		// los valores de compactación cambian con el ancho (escritorio y celular)
+		addEventListener('resize', () => setCompact(scrollY > 24, true));
+
+		/* ---------------------------------------------------------------- menú a pantalla completa */
+		const outside = () => [document.querySelector('main'), document.querySelector('footer'), document.querySelector('.call-fab')];
+		let open = false;
+		let tl: gsap.core.Timeline | null = null;
+
+		const setOpen = async (next: boolean, focusBack = true) => {
+			if (next === open) return;
+			open = next;
+			toggle.setAttribute('aria-expanded', String(next));
+			outside().forEach((el) => el?.toggleAttribute('inert', next));
+			if (next) {
+				menu.hidden = false;
+				nav.classList.add('is-menu');
+				document.documentElement.classList.add('menu-open');
+				tl?.kill();
+				// los enlaces entran desde la izquierda, uno tras otro (0.08 s); con movimiento reducido, solo opacidad
+				const still = reduced.matches;
+				tl = gsap
+					.timeline({ defaults: { ease } })
+					.fromTo(menu, { opacity: 0 }, { opacity: 1, duration: still ? 0.2 : 0.35, ease: 'none' }, 0)
+					.fromTo(
+						menuLinks,
+						still ? { opacity: 0 } : { opacity: 0, x: -48 },
+						still ? { opacity: 1, duration: 0.3, stagger: 0.08 } : { opacity: 1, x: 0, duration: 0.6, stagger: 0.08 },
+						0.1,
+					);
+				if (!still)
+					tl.to(l1, { y: 7, rotate: 45, duration: 0.35 }, 0)
+						.to(l2, { opacity: 0, duration: 0.2 }, 0)
+						.to(l3, { y: -7, rotate: -45, duration: 0.35 }, 0);
+				else gsap.set([l1, l2, l3], { y: (i) => [7, 0, -7][i], rotate: (i) => [45, 0, -45][i], opacity: (i) => (i === 1 ? 0 : 1) });
+				menuLinks[0]?.focus({ preventScroll: true });
+			} else {
+				// al cerrar, la misma animación al revés (con movimiento reducido, solo opacidad)
+				if (tl) {
+					await new Promise<void>((done) => {
+						tl!.eventCallback('onReverseComplete', () => done());
+						tl!.timeScale(1.4).reverse();
+					});
+				}
+				tl?.kill();
+				tl = null;
+				gsap.set([l1, l2, l3, menu, ...menuLinks], { clearProps: 'transform,opacity' });
+				menu.hidden = true;
+				nav.classList.remove('is-menu');
+				document.documentElement.classList.remove('menu-open');
+				if (focusBack) toggle.focus({ preventScroll: true });
+			}
+		};
+
+		toggle.addEventListener('click', () => setOpen(!open));
+		addEventListener('keydown', (e) => {
+			if (e.key === 'Escape' && open) setOpen(false);
+		});
+		// al elegir un enlace: el menú se cierra y luego la página va a la sección
+		menuLinks.forEach((a) =>
+			a.addEventListener('click', async (e) => {
+				e.preventDefault();
+				const hash = a.getAttribute('href')!;
+				await setOpen(false, false);
+				document.querySelector(hash)?.scrollIntoView();
+				history.pushState(null, '', hash);
+			}),
+		);
+		// si la pantalla pasa a escritorio con el menú abierto, se cierra
+		matchMedia('(min-width: 1024px)').addEventListener('change', (e) => e.matches && open && setOpen(false, false));
+	}
 </script>

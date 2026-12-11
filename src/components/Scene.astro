@@ -1,0 +1,510 @@
+---
+// Sección 5 con una escena 3D (pedida por el cliente; reemplaza el momento word-highlight).
+// Los textos son los del cliente, en tipografía grande. No se inventan testimonios.
+// - Si hay un modelo .glb o .gltf en public/models/, se usa; si no, se construye un frasco atomizador
+//   genérico (sin marcas) con geometrías básicas: cuerpo, cuello, tapa, cabezal, boquilla y gatillo.
+// - Escritorio y tablet: la sección mide tres pantallas (300 vh) y su contenido (título, párrafo y frasco)
+//   se queda fijo. Una sola línea de tiempo de GSAP con ScrollTrigger y scrub: true, creada al cargar: el
+//   fondo pasa de crema a azul profundo y regresa (capa azul con opacity), el título se reduce al 70 % y
+//   vuelve (transform), su color y el del párrafo pasan a blanco sobre el azul y regresan (única animación
+//   de color, aprobada por el cliente), y el frasco cruza desde su lugar a la derecha por detrás del texto,
+//   girando despacio, y vuelve. Las letras del título y del párrafo se desvanecen al paso del frasco y
+//   reaparecen a su regreso. Mientras el frasco está a la izquierda, en la mitad derecha (azul) entran uno
+//   tras otro los tres servicios, con sus textos de la sección Servicios, y se van antes de que regrese.
+// - Celular: la sección no se fija; el frasco sube desde abajo hasta su lugar, debajo del texto.
+// - Frasco de puntos (estilo del video, pedido por el cliente): mientras la sección se acerca, el frasco es
+//   una nube de puntos que se juntan con el scroll hasta formarlo; al final los puntos se desvanecen y el
+//   frasco sólido aparece en su lugar (antes del recorrido). Sin GSAP, el frasco aparece sólido.
+// - Título letra por letra y párrafo palabra por palabra al entrar en pantalla, una vez (motion.ts).
+// - Movimiento reducido: sin fijar ni recorrido; se ve la imagen fija del frasco y los textos completos.
+// - three se carga una pantalla antes de que llegue la sección; el frasco se dibuja en cada fotograma
+//   mientras la sección está en pantalla.
+// - En celular el pixelRatio es 1.5 como máximo. Sin WebGL, sin script, con menos de 4 GB de memoria
+//   (navigator.deviceMemory) o con movimiento reducido se ve una imagen fija del frasco (frasco.webp).
+import fs from 'node:fs';
+import path from 'node:path';
+
+const modelsDir = path.join(process.cwd(), 'public', 'models');
+const modelFile = fs.existsSync(modelsDir)
+	? fs.readdirSync(modelsDir).find((f) => /\.(glb|gltf)$/i.test(f))
+	: undefined;
+const modelUrl = modelFile ? `/models/${modelFile}` : '';
+---
+
+<script is:inline>document.documentElement.classList.add('scene-js')</script>
+<section class="section scene3d" id="testimonios" aria-labelledby="testimonios-h" data-model={modelUrl}>
+	<div class="scene3d__sticky">
+		<div class="scene3d__tint" aria-hidden="true"></div>
+		<div class="scene3d__stage" aria-hidden="true">
+			<canvas class="scene3d__canvas"></canvas>
+			<img
+				class="scene3d__fallback"
+				src="/images/frasco.webp"
+				alt=""
+				width="750"
+				height="837"
+				loading="lazy"
+				decoding="async"
+			/>
+		</div>
+		{/* Los tres servicios (mismos textos que la sección Servicios), en el espacio azul mientras el frasco está a la
+		    izquierda. Solo en escritorio y tablet con la sección fijada; ocultos para lectores de pantalla porque
+		    repiten lo que ya se leyó en Servicios. */}
+		<ul class="scene3d__services" aria-hidden="true">
+			<li>
+				<h3>Limpieza Industrial</h3>
+				<p>Soluciones adaptadas a las demandas específicas de tu industria para un ambiente seguro y limpio.</p>
+			</li>
+			<li>
+				<h3>Saneamiento Ambiental</h3>
+				<p>Implementamos técnicas avanzadas para mantener espacios saludables y libres de contaminantes.</p>
+			</li>
+			<li>
+				<h3>Mantenimiento Residencial</h3>
+				<p>Servicios integrales que garantizan un entorno impecable y armonioso en tu hogar.</p>
+			</li>
+		</ul>
+		<div class="wrap scene3d__text">
+			<h2 id="testimonios-h">Limpieza experta para espacios impecables</h2>
+			<p class="scene3d__lead">
+				Conozca lo que nuestros clientes dicen sobre la <strong>calidad y compromiso</strong> de nuestros servicios.
+			</p>
+		</div>
+		{/* Aquí van los testimonios reales de los clientes, con su nombre y foto, cuando el cliente los entregue. */}
+	</div>
+</section>
+
+<script>
+	// GSAP llega aparte: si no carga, la sección se muestra sin fijar (global.css) y el frasco se dibuja igual,
+	// quieto en su lugar; sin Three.js, se ve la foto de respaldo
+	const motionReady = import('../scripts/motion').catch(() => null);
+
+	const section = document.querySelector<HTMLElement>('.scene3d');
+	const canvas = section?.querySelector<HTMLCanvasElement>('.scene3d__canvas');
+
+	// estado del frasco: h = posición de lado a lado (0 izquierda, 1 derecha; más de 1, fuera de pantalla a la
+	// derecha), w = cuánto vuelve a su lugar original, y = altura, s = tamaño, r = giro. La escena 3D (start,
+	// abajo) lo dibuja cuando está lista; mientras tanto "draw" no hace nada.
+	const REST = { h: 1, w: 1, y: 0, s: 1, r: 0 };
+	const pose = { ...REST };
+	let draw = () => {};
+	// letras que se desvanecen al paso del frasco: solo mientras la sección está fijada (escritorio y tablet)
+	let sweepOn = false;
+
+	// Línea de tiempo única con ScrollTrigger y scrub: true (pedida por el cliente), creada al cargar la página.
+	// Escritorio y tablet: la sección se fija (300 vh; el contenedor fijo es .scene3d__sticky, global.css) y la
+	// línea de tiempo recorre de "top top" a "bottom bottom":
+	// - el fondo pasa de crema a azul profundo a mitad de la sección y regresa (una capa azul con opacity);
+	// - el título se reduce al 70 % a mitad de la sección y vuelve a su tamaño al final (solo transform); el
+	//   párrafo lo acompaña con transform para seguir pegado a él;
+	// - el frasco está siempre a la vista: empieza en su lugar a la derecha, cruza la sección de derecha a
+	//   izquierda girando despacio, por detrás del texto (el lienzo va en z-index 1 y el texto en 2), y al final
+	//   vuelve a su lugar a la derecha.
+	// Celular: la sección no se fija; el frasco sube un poco y crece hasta su lugar, debajo del texto, sin
+	// cruzarlo, y ya está en su lugar cuando su escenario llega a la mitad de la pantalla (sin hueco vacío).
+	// Movimiento reducido: sin fijar, sin recorrido; el frasco queda quieto.
+	// La aparición del título (letra por letra) y del párrafo (palabra por palabra) la hace motion.ts.
+	if (section) void motionReady.then((motion) => {
+		if (!motion) return;
+		const { gsap } = motion;
+		const mm = gsap.matchMedia();
+		mm.add(
+			{
+				pinned: '(prefers-reduced-motion: no-preference) and (min-width: 768px)',
+				phone: '(prefers-reduced-motion: no-preference) and (max-width: 767px)',
+				reduce: '(prefers-reduced-motion: reduce)',
+			},
+			(ctx) => {
+				const { pinned, phone } = ctx.conditions as { pinned: boolean; phone: boolean; reduce: boolean };
+				const restore = () => {
+					sweepOn = false;
+					Object.assign(pose, REST);
+					draw();
+				};
+				if (!pinned && !phone) {
+					restore();
+					return;
+				}
+
+				if (phone) {
+					const stage = section.querySelector<HTMLElement>('.scene3d__stage');
+					gsap
+						.timeline({
+							scrollTrigger: { trigger: stage ?? section, start: 'top bottom', end: 'top 50%', scrub: true, onUpdate: () => draw() },
+						})
+						.fromTo(pose, { h: 1, w: 1, y: -1.2, s: 0.85 }, { y: 0, s: 1, duration: 1, ease: 'power2.out' }, 0)
+						.fromTo(pose, { r: 0 }, { r: Math.PI, duration: 1, ease: 'none' }, 0);
+					return restore;
+				}
+
+				const tint = section.querySelector<HTMLElement>('.scene3d__tint');
+				const title = section.querySelector<HTMLElement>('h2');
+				const lead = section.querySelector<HTMLElement>('.scene3d__lead');
+				const strong = lead?.querySelector<HTMLElement>('strong');
+				if (!tint || !title || !lead) return restore;
+				sweepOn = true;
+				// los tres servicios: ocultos hasta su momento (los oculta GSAP, ya cargado; la hoja de estilos solo los
+				// muestra en este modo)
+				const services = [...section.querySelectorAll<HTMLElement>('.scene3d__services > li')];
+				gsap.set(services, { opacity: 0, y: 40 });
+				const k = 0.7; // tamaño del título a mitad de la sección
+				// el párrafo sube lo que el título se achica, así sigue pegado a él
+				const leadY = () => -title.offsetHeight * (1 - k);
+				gsap.set(title, { transformOrigin: '0% 0%' });
+				// colores de crema (los de la hoja de estilos), para regresar a ellos
+				const ink = getComputedStyle(title).color;
+				const leadInk = getComputedStyle(lead).color;
+				const accent = strong ? getComputedStyle(strong).color : '';
+
+				const tl = gsap.timeline({
+					defaults: { ease: 'sine.inOut' },
+					scrollTrigger: {
+						trigger: section,
+						start: 'top top',
+						end: 'bottom bottom',
+						scrub: true,
+						invalidateOnRefresh: true,
+						onUpdate: () => draw(),
+					},
+				});
+				// fondo: la capa azul sube hasta la mitad y baja hasta el final (opacity)
+				tl.fromTo(tint, { opacity: 0 }, { opacity: 1, duration: 0.35 }, 0.1)
+					.to(tint, { opacity: 0, duration: 0.35 }, 0.55)
+					// título al 70 % a mitad de la sección y de vuelta a su tamaño al final (transform)
+					.fromTo(title, { scale: 1 }, { scale: k, duration: 0.5 }, 0)
+					.fromTo(lead, { y: 0 }, { y: leadY, duration: 0.5 }, 0)
+					.to(title, { scale: 1, duration: 0.5 }, 0.5)
+					.to(lead, { y: 0, duration: 0.5 }, 0.5)
+					// EXCEPCIÓN aprobada por el cliente a "solo transform y opacity": el color del título y del
+					// párrafo pasa a blanco sobre el azul (para que se lea) y regresa al azul marino sobre la crema
+					.to([title, lead], { color: '#ffffff', duration: 0.2 }, 0.2)
+					.to(strong ?? [], { color: '#8fd0e0', duration: 0.2 }, 0.2)
+					.to(title, { color: ink, duration: 0.2 }, 0.6)
+					.to(lead, { color: leadInk, duration: 0.2 }, 0.6)
+					.to(strong ?? [], { color: accent, duration: 0.2 }, 0.6)
+					// frasco: siempre visible. Empieza en su lugar a la derecha del texto, cruza de derecha a izquierda
+					// por detrás del texto hasta el borde izquierdo y vuelve a su lugar a la derecha al final, girando
+					// una vuelta completa a lo largo del recorrido
+					// (h = 0 fija el extremo izquierdo; w va de su lugar, 1, al borde izquierdo, 0, y de vuelta)
+					.fromTo(pose, { h: 0, w: 1, y: 0, s: 1 }, { w: 0, duration: 0.55, ease: 'sine.inOut' }, 0.05)
+					.to(pose, { w: 1, duration: 0.35, ease: 'sine.inOut' }, 0.6)
+					.fromTo(pose, { r: 0 }, { r: Math.PI * 2, duration: 1, ease: 'none' }, 0)
+					// servicios: entran uno tras otro cuando el frasco ya pasó a la izquierda y salen antes de que vuelva
+					.to(services, { opacity: 1, y: 0, duration: 0.08, stagger: 0.035, ease: 'power2.out' }, 0.34)
+					.to(services, { opacity: 0, y: -30, duration: 0.06, stagger: 0.02, ease: 'power2.in' }, 0.6);
+				return () => {
+					gsap.set(services, { clearProps: 'opacity,transform' });
+					restore();
+				};
+			},
+		);
+		addEventListener('pagehide', (e) => {
+			if (!e.persisted) mm.revert();
+		});
+	});
+
+	const hasWebGL = () => {
+		try {
+			const c = document.createElement('canvas');
+			return !!(c.getContext('webgl2') || c.getContext('webgl'));
+		} catch {
+			return false;
+		}
+	};
+
+	// equipo débil (menos de 4 GB según navigator.deviceMemory) o movimiento reducido: imagen fija del frasco
+	const lowMemory = ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) < 4;
+	const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	if (section && canvas) {
+		if (!hasWebGL() || lowMemory || reducedMotion) {
+			section.classList.add('is-fallback');
+		} else {
+			// three se descarga una pantalla antes de que llegue la sección, así el frasco ya está al fijarse
+			const near = new IntersectionObserver(
+				(entries) => {
+					if (entries.some((e) => e.isIntersecting)) {
+						near.disconnect();
+						start(section, canvas).catch(() => section.classList.add('is-fallback'));
+					}
+				},
+				{ rootMargin: '100% 0px' },
+			);
+			near.observe(section);
+		}
+	}
+
+	async function start(section: HTMLElement, canvas: HTMLCanvasElement) {
+		const THREE = await import('three');
+		const { RoundedBoxGeometry } = await import('three/examples/jsm/geometries/RoundedBoxGeometry.js');
+		const { RoomEnvironment } = await import('three/examples/jsm/environments/RoomEnvironment.js');
+		// el modelo del frasco es compartido con el hero (src/scripts/sprayer.ts)
+		const { loadModel, buildSprayer } = await import('../scripts/sprayer');
+
+		const small = matchMedia('(max-width: 1023px), (pointer: coarse)');
+
+		// celulares y tablets: pixelRatio de 1.25 como máximo y sin suavizado de bordes en pantallas de alta densidad
+		const renderer = new THREE.WebGLRenderer({
+			canvas,
+			antialias: !(small.matches && devicePixelRatio >= 2),
+			alpha: true,
+			powerPreference: small.matches ? 'default' : 'high-performance',
+		});
+		renderer.setPixelRatio(Math.min(devicePixelRatio, small.matches ? 1.25 : 2));
+		renderer.outputColorSpace = THREE.SRGBColorSpace;
+		renderer.toneMapping = THREE.ACESFilmicToneMapping;
+		renderer.toneMappingExposure = 1.05;
+		renderer.shadowMap.enabled = true;
+		renderer.shadowMap.type = THREE.PCFShadowMap;
+
+		const scene = new THREE.Scene();
+		const pmrem = new THREE.PMREMGenerator(renderer);
+		scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+		pmrem.dispose();
+
+		const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+		const target = new THREE.Vector3(0, 1.4, 0);
+
+		// luz suave: cielo y suelo, y una luz principal con sombras difuminadas
+		scene.add(new THREE.HemisphereLight(0xffffff, 0xc9d3dc, 0.7));
+		const key = new THREE.DirectionalLight(0xffffff, 1.8);
+		key.position.set(3.5, 7, 5);
+		key.castShadow = true;
+		key.shadow.mapSize.set(small.matches ? 512 : 1024, small.matches ? 512 : 1024);
+		key.shadow.camera.left = -8;
+		key.shadow.camera.right = 8;
+		key.shadow.camera.top = 6;
+		key.shadow.camera.bottom = -2;
+		key.shadow.camera.near = 1;
+		key.shadow.camera.far = 20;
+		key.shadow.radius = 6;
+		key.shadow.bias = -0.0005;
+		scene.add(key);
+
+		// piso invisible que solo recibe la sombra
+		const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.16 }));
+		floor.rotation.x = -Math.PI / 2;
+		floor.receiveShadow = true;
+		scene.add(floor);
+
+		const object = (await loadModel(THREE, section.dataset.model)) ?? buildSprayer(THREE, RoundedBoxGeometry);
+		object.traverse((o) => {
+			if ((o as import('three').Mesh).isMesh) {
+				o.castShadow = true;
+				o.receiveShadow = true;
+			}
+		});
+		const pivot = new THREE.Group();
+		pivot.add(object);
+		scene.add(pivot);
+
+		// frasco de puntos: puntos repartidos sobre la superficie del mismo modelo; cada uno empieza lejos de
+		// su lugar y llega con el scroll ("asm" va de 0, nube dispersa, a 1, frasco sólido)
+		const { MeshSurfaceSampler } = await import('three/examples/jsm/math/MeshSurfaceSampler.js');
+		object.updateMatrixWorld(true);
+		const meshes: import('three').Mesh[] = [];
+		object.traverse((o) => {
+			if ((o as import('three').Mesh).isMesh) meshes.push(o as import('three').Mesh);
+		});
+		const sizeOf = (m: import('three').Mesh) => {
+			m.geometry.computeBoundingSphere();
+			const r = m.geometry.boundingSphere?.radius ?? 0;
+			return r * r * m.matrixWorld.getMaxScaleOnAxis() ** 2;
+		};
+		const total = meshes.reduce((a, m) => a + sizeOf(m), 0) || 1;
+		const home: number[] = [];
+		const p = new THREE.Vector3();
+		for (const m of meshes) {
+			// 1,200 puntos en celular, 2,600 en lo demás
+			const n = Math.round(((matchMedia('(max-width: 767px)').matches ? 1200 : 2600) * sizeOf(m)) / total);
+			if (!n) continue;
+			const sampler = new MeshSurfaceSampler(m).build();
+			for (let i = 0; i < n; i++) {
+				sampler.sample(p);
+				p.applyMatrix4(m.matrixWorld);
+				home.push(p.x, p.y, p.z);
+			}
+		}
+		// cada punto sale en una dirección al azar, a entre 2 y 6 unidades de su lugar
+		const away = new Array<number>(home.length).fill(0);
+		for (let i = 0; i < home.length; i += 3) {
+			const d = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.3, Math.random() - 0.5).normalize();
+			d.multiplyScalar(2 + Math.random() * 4);
+			away[i] = d.x;
+			away[i + 1] = d.y;
+			away[i + 2] = d.z;
+		}
+		const dotsGeo = new THREE.BufferGeometry();
+		const dotsPos = new THREE.Float32BufferAttribute(home.slice(), 3);
+		dotsGeo.setAttribute('position', dotsPos);
+		const dotsMat = new THREE.PointsMaterial({ color: 0x187890, size: 0.018, transparent: true, depthWrite: false });
+		const dots = new THREE.Points(dotsGeo, dotsMat);
+		pivot.add(dots);
+		const solids = new Set<import('three').Material>();
+		meshes.forEach((m) => (Array.isArray(m.material) ? m.material : [m.material]).forEach((mt) => solids.add(mt)));
+		const floorMat = floor.material as import('three').ShadowMaterial;
+		let asm = 1;
+		let shownAsm = -1;
+		const step = (a: number, b: number, v: number) => Math.min(1, Math.max(0, (v - a) / (b - a)));
+		const assemble = () => {
+			if (asm === shownAsm) return;
+			shownAsm = asm;
+			const k = 1 - (1 - step(0, 0.8, asm)) ** 3;
+			const arr = dotsPos.array as Float32Array;
+			for (let i = 0; i < arr.length; i++) arr[i] = home[i] + away[i] * (1 - k);
+			dotsPos.needsUpdate = true;
+			dots.rotation.y = (1 - k) * 1.2;
+			const solid = step(0.7, 1, asm);
+			dotsMat.opacity = 1 - step(0.85, 1, asm);
+			dots.visible = dotsMat.opacity > 0;
+			object.visible = solid > 0;
+			solids.forEach((mt) => {
+				const t = solid < 1;
+				if (mt.transparent !== t) {
+					mt.transparent = t;
+					mt.needsUpdate = true;
+				}
+				mt.opacity = solid;
+			});
+			floorMat.opacity = 0.16 * solid;
+		};
+
+		// medida visible a la altura del frasco y su lugar original: en escritorio, a la derecha del texto (donde
+		// termina el bloque de texto medido en la página, más medio frasco y un margen); en celular, bajo el texto
+		let edge = 3;
+		let restX = 0;
+		let baseScale = 1;
+		const textBox = section.querySelector<HTMLElement>('.scene3d__text');
+		const sticky = section.querySelector<HTMLElement>('.scene3d__sticky');
+		const textRight = () => {
+			const els = textBox ? [...textBox.querySelectorAll<HTMLElement>('h2, p')] : [];
+			const c = canvas.getBoundingClientRect();
+			const right = Math.max(c.left, ...els.map((e) => e.getBoundingClientRect().right));
+			return (right - c.left) / Math.max(c.width, 1);
+		};
+		const resize = () => {
+			const w = canvas.clientWidth;
+			const h = canvas.clientHeight;
+			if (!w || !h) return;
+			renderer.setSize(w, h, false);
+			camera.aspect = w / h;
+			const tall = camera.aspect < 1;
+			// sin fijar (celular o movimiento reducido) el frasco va en su propio bloque, debajo del texto: centrado
+			const unpinned = sticky ? getComputedStyle(sticky).position !== 'sticky' : false;
+			// fijada, el frasco (3.1 de alto) ocupa cerca de tres cuartos del alto de la pantalla, centrado en
+			// alto, para que no quede espacio vacío debajo del texto
+			// sin fijar (celular), el frasco va más grande y centrado en su escenario, sin aire arriba
+			baseScale = unpinned ? 2 : tall ? 1.6 : 1.55;
+			target.set(0, unpinned ? 1.55 * baseScale - 0.4 : 1.55 * baseScale + 0.1, 0);
+			camera.position.set(0, target.y + 0.9, tall ? 15 : 12);
+			camera.lookAt(target);
+			camera.updateProjectionMatrix();
+			const dist = camera.position.distanceTo(target);
+			const halfWidth = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist * camera.aspect;
+			const halfBottle = 0.95 * baseScale; // medio ancho del frasco, con su gatillo
+			edge = Math.max(0, halfWidth - halfBottle - 0.2);
+			// su lugar: a la derecha de donde termina el texto, más medio frasco y un margen
+			restX = unpinned ? 0 : tall ? edge * 0.3 : Math.min(edge, (-1 + 2 * textRight()) * halfWidth + halfBottle + 0.3);
+			render();
+		};
+
+		// letras al paso del frasco (pedido por el cliente): cada letra del título y del párrafo se desvanece
+		// cuando el borde izquierdo del frasco llega a ella, y reaparece cuando el frasco la deja atrás al volver.
+		// Solo cambia su opacidad; con un borde suave de FADE px. Las letras son las de SplitText (motion.ts).
+		const FADE = 80;
+		const textEl = section.querySelector<HTMLElement>('.scene3d__text');
+		let letters: HTMLElement[] = [];
+		const faded = new Set<HTMLElement>();
+		const edgePoint = new THREE.Vector3();
+		const sweep = () => {
+			if (!sweepOn) {
+				faded.forEach((l) => (l.style.opacity = ''));
+				faded.clear();
+				return;
+			}
+			// SplitText vuelve a dividir el texto al cambiar el tamaño: se buscan las letras de nuevo
+			if (!letters.length || !letters[0].isConnected) {
+				letters = textEl ? [...textEl.querySelectorAll<HTMLElement>('div')].filter((d) => !d.querySelector('div')) : [];
+				faded.clear();
+			}
+			const c = canvas.getBoundingClientRect();
+			edgePoint.set(pivot.position.x - 0.95 * baseScale * pose.s, target.y, 0).project(camera);
+			const edgeX = c.left + ((edgePoint.x + 1) / 2) * c.width;
+			for (const l of letters) {
+				const o = Math.max(0, Math.min(1, (edgeX - l.getBoundingClientRect().right) / FADE + 1));
+				if (o < 1) {
+					l.style.opacity = o.toFixed(3);
+					faded.add(l);
+				} else if (faded.has(l)) {
+					l.style.opacity = '';
+					faded.delete(l);
+				}
+			}
+		};
+
+		function render() {
+			const x = THREE.MathUtils.lerp(THREE.MathUtils.lerp(-edge, edge, pose.h), restX, pose.w);
+			pivot.position.set(x, pose.y, 0);
+			pivot.scale.setScalar(baseScale * pose.s);
+			pivot.rotation.set(0, pose.r - 0.5, 0);
+			assemble();
+			renderer.render(scene, camera);
+			sweep();
+		}
+
+		// se dibuja en cada fotograma mientras la sección está en pantalla (así sigue el recorrido aunque el aviso
+		// del scroll no llegue), y al cambiar el tamaño; con movimiento reducido, solo al cambiar el tamaño
+		new ResizeObserver(resize).observe(canvas);
+		const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+		let onScreen = false;
+		let frame = 0;
+		// solo se dibuja si algo cambió (posición, tamaño, giro, puntos o tamaño del lienzo): quieto, no cuesta nada
+		let lastKey = '';
+		const loop = () => {
+			if (!onScreen || reduced.matches) return;
+			const key = `${pose.h},${pose.w},${pose.y},${pose.s},${pose.r},${asm},${canvas.clientWidth},${canvas.clientHeight}`;
+			if (key !== lastKey) {
+				lastKey = key;
+				render();
+			}
+			frame = requestAnimationFrame(loop);
+		};
+		new IntersectionObserver((entries) => {
+			onScreen = entries.some((e) => e.isIntersecting);
+			cancelAnimationFrame(frame);
+			if (onScreen) loop();
+		}).observe(section);
+
+		// limpieza al desmontar: al salir de la página se quitan el trigger y la escena
+		addEventListener('pagehide', (e) => {
+			if (e.persisted) return;
+			draw = () => {};
+			onScreen = false;
+			cancelAnimationFrame(frame);
+			renderer.dispose();
+		});
+
+		// los puntos se juntan mientras la sección se acerca: hasta que se fija (escritorio y tablet) o hasta que
+		// el escenario llega cerca de arriba (celular)
+		const motion = await motionReady;
+		const stageEl = section.querySelector<HTMLElement>('.scene3d__stage');
+		if (motion && stageEl && !reduced.matches) {
+			motion.ScrollTrigger.create({
+				trigger: stageEl,
+				start: 'top bottom',
+				end: () => (sticky && getComputedStyle(sticky).position === 'sticky' ? 'top top' : 'top 55%'),
+				invalidateOnRefresh: true,
+				onUpdate: (self) => void (asm = self.progress),
+				onRefresh: (self) => void (asm = self.progress),
+			});
+		}
+
+		// desde ahora la línea de tiempo (arriba) dibuja el frasco en cada cambio
+		draw = render;
+		resize();
+		section.classList.add('is-3d');
+		// el frasco se monta tarde (al entrar la sección): se recalculan los puntos de inicio y fin de todos los
+		// ScrollTrigger, así ningún cambio de altura anterior en la página deja el recorrido desfasado
+		(await motionReady)?.ScrollTrigger.refresh();
+	}
+</script>

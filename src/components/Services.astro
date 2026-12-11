@@ -1,20 +1,23 @@
 ---
-// Sección 2 y los tres servicios, sobre la banda gris: tres tarjetas enlazadas a #contacto, cada una con su
-// foto; al pasar el cursor suben 6px, la foto hace zoom y crece la sombra (pedido por el cliente).
+// Sección 2 y los tres servicios, sobre la banda gris: tres tarjetas, cada una con su foto, que abre el
+// panel ampliable (Lightbox.astro) con el título y el texto de la tarjeta; al pasar el cursor suben 6px, la foto hace zoom y crece la sombra (pedido por el cliente).
 // Bajo el título, una línea decorativa del color de acento que se dibuja al entrar en pantalla (sin texto).
 // Fotos: public/images/industrial.webp, saneamiento.webp, residencial.webp
 const services = [
 	{
+		id: 'srv-industrial',
 		title: 'Limpieza Industrial',
 		text: 'Soluciones adaptadas a las demandas específicas de tu industria para un ambiente seguro y limpio.',
 		img: '/images/industrial.webp',
 	},
 	{
+		id: 'srv-saneamiento',
 		title: 'Saneamiento Ambiental',
 		text: 'Implementamos técnicas avanzadas para mantener espacios saludables y libres de contaminantes.',
 		img: '/images/saneamiento.webp',
 	},
 	{
+		id: 'srv-residencial',
 		title: 'Mantenimiento Residencial',
 		text: 'Servicios integrales que garantizan un entorno impecable y armonioso en tu hogar.',
 		img: '/images/residencial.webp',
@@ -35,13 +38,15 @@ const services = [
 		<div class="grid">
 			{
 				services.map((s) => (
-					<a class="card card--open card--service span-4" href="#contacto">
+					<article class="card card--open card--service span-4">
 						<div class="panel panel--top">
-							<img class="frame__img" src={s.img} alt="" loading="lazy" data-source="client" data-subject={s.title} />
+							<button class="lb-trigger" type="button" aria-labelledby={s.id} data-lb-title={s.id} data-lb-text={`${s.id}-p`}>
+								<img class="frame__img" src={s.img} alt="" loading="lazy" data-source="client" data-subject={s.title} />
+							</button>
 						</div>
-						<h3>{s.title}</h3>
-						<p>{s.text}</p>
-					</a>
+						<h3 id={s.id}>{s.title}</h3>
+						<p id={`${s.id}-p`}>{s.text}</p>
+					</article>
 				))
 			}
 		</div>

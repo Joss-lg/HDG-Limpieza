@@ -63,20 +63,17 @@ const description = 'Comprometidos con la calidad y el cuidado ambiental en cada
 		<link rel="modulepreload" href="/assets/moments/moments.js" />
 		<link rel="modulepreload" href="/assets/moments/lib.js" />
 		<link rel="modulepreload" href="/assets/moments/pinned-chapters/moment.js" />
-		<link rel="modulepreload" href="/assets/moments/word-highlight/moment.js" />
-		<!-- revelado escalonado al hacer scroll (pedido por el cliente): solo con script y sin movimiento
-		     reducido; sin script, o con movimiento reducido, todo se ve desde el principio -->
-		<script is:inline>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('rv-js')</script>
 	</head>
 	<body>
 		<!-- type: service
 		     deal: hero split, nav nav-centre, close close-photo, footer footer-dark, rhythm space, buttons block,
 		     mark arc (reemplazada por el logo del cliente), grounds ninguno; type Instrument Serif + Inter (cliente)
-		     moments: pinned-chapters en #expertos (Sección 4), word-highlight en #testimonios (Sección 5)
+		     moments: pinned-chapters en #expertos (Sección 4), escena 3D (three) en #testimonios (Sección 5), pedida por el cliente
 		     Excepciones pedidas por el cliente sobre las reglas de la skill: hero a pantalla completa con overlay
 		     oscuro sobre la foto, header transparente sobre el hero que se vuelve sólido al bajar, fondos
 		     alternos (claro, gris, azul marino, foto), tarjetas que suben con sombra al pasar el cursor,
-		     entrada del hero palabra por palabra, revelado escalonado de cada elemento al hacer scroll,
+		     animaciones con GSAP y ScrollTrigger (hero palabra por palabra, títulos línea por línea, fotos con
+		     máscara y paralaje, contenido escalonado),
 		     header compacto con desenfoque; paleta de tres colores tomada del logo (start.mjs brand). -->
 		<script is:inline>
 			// una foto que aún no existe en public/images/ se oculta y deja ver el fondo neutro de su marco
@@ -86,28 +83,8 @@ const description = 'Comprometidos con la calidad y el cuidado ambiental en cada
 		<script is:inline type="module" src="/assets/system.js"></script>
 		<script is:inline type="module" src="/assets/motion/motion.js"></script>
 		<script is:inline type="module" src="/assets/layout/layout.js"></script>
-		<script is:inline>
-			// revelado escalonado (pedido por el cliente): títulos, párrafos, filas, tarjetas, fotos y datos de
-			// cada sección (menos el hero y las de los momentos) entran desde abajo con fade-in, una vez.
-			// Los que entran en pantalla a la vez se escalonan 90 ms entre sí, en orden de lectura.
-			if (document.documentElement.classList.contains('rv-js')) {
-				const sel = [
-					'.section-head > *', '.wrap > h2', '.rows > li', '.btn-row', '.card', '.split__photo',
-					'.contact-lines > p', '.contact-lines__row > p', '.wall__item', '.closing__cta > *', '.closing__links',
-				].join(',');
-				const scopes = document.querySelectorAll('main > section:not(.hero):not([data-moment]), footer.closing');
-				const items = [...scopes].flatMap((s) => [...s.querySelectorAll(sel)]);
-				const io = new IntersectionObserver((entries) => {
-					const hits = entries.filter((e) => e.isIntersecting).map((e) => e.target);
-					hits.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
-					hits.forEach((el, i) => {
-						el.style.setProperty('--rv-d', `${Math.min(i, 6) * 90}ms`);
-						el.classList.add('is-in');
-						io.unobserve(el);
-					});
-				}, { rootMargin: '0px 0px -8% 0px' });
-				items.forEach((el) => { el.classList.add('rv-item'); io.observe(el); });
-			}
+		<script>
+			import '../scripts/motion';
 		</script>
 	</body>
 </html>

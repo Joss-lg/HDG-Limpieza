@@ -1,6 +1,9 @@
 ---
-// footer.closing (footer-dark): fila 1 el logo y el nombre puesto en grande sobre el fondo oscuro (sin foto),
-// fila 2 las redes. Los enlaces de redes esperan las URLs reales del cliente.
+// Pie "Acerca de" (pedido por el cliente; el enlace "Acerca de" del header lleva aquí, id="acerca-de"):
+// saneamiento.webp a pantalla completa con un overlay oscuro; el logo a la izquierda y, a su lado, el nombre
+// en Instrument Serif muy grande (cada línea sube desde su máscara, motion.ts). Debajo, con separación
+// amplia, la dirección y el teléfono, repetidos tal cual desde Contacto. Al final, las redes (esperan las
+// URLs reales del cliente). Con movimiento reducido todo solo aparece.
 const socials = [
 	{ label: 'Instagram', href: '#' },
 	{ label: 'Facebook', href: '#' },
@@ -8,11 +11,17 @@ const socials = [
 ];
 ---
 
-<footer class="footer closing footer--dark ground-inverse" id="pie">
-	<div class="wrap">
-		<div class="closing__cta">
-			<img class="brand-logo brand-logo--lg" src="/images/logo-v4-1.webp" alt="" width="206" height="204" loading="lazy" />
+<footer class="footer closing footer--dark ground-inverse closing--photo" id="acerca-de">
+	<img class="closing__bg" src="/images/saneamiento.webp" alt="" loading="lazy" data-source="client" data-subject="acerca de" />
+	<div class="closing__veil" aria-hidden="true"></div>
+	<div class="wrap closing__grid">
+		<img class="brand-logo brand-logo--lg closing__logo" src="/images/logo-v4-1.webp" alt="" width="206" height="204" loading="lazy" />
+		<div class="closing__main">
 			<p class="closing__name">MANTENIMIENTO Y LIMPIEZA HGD, S.A. DE C.V.</p>
+			<address class="closing__contact">
+				<p class="closing__address">Calle 32 N° 15, cp. 57210 Cd. Nezahualcoyotl</p>
+				<p><a class="link" href="tel:+525580360457">+52 55 8036 0457</a></p>
+			</address>
 		</div>
 		<div class="closing__links">
 			<nav class="footer__nav">

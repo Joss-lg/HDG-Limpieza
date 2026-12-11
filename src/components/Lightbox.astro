@@ -1,0 +1,166 @@
+---
+// Foto a pantalla completa (pedido por el cliente). Las fotos con .lb-trigger (Sección 1, Servicios y
+// Galería) la abren: la foto crece desde su lugar en la página hasta llenar la pantalla (FLIP de GSAP:
+// transform y clip-path, sin deformarse), sobre un fondo negro al 92%.
+// Solo la foto: si es la de un servicio (industrial, saneamiento o residencial), debajo entran escalonados
+// el título y el texto que ese servicio ya tiene en la página (se copian al abrir: data-lb-title y
+// data-lb-text apuntan a sus ids; no hay textos nuevos). El nombre del diálogo es el título de la página
+// que acompaña a la foto (aria-labelledby).
+// Se cierra con la X, con Esc o con un clic en el fondo, y la animación se invierte hacia la foto original.
+// El panel recibe el foco al abrirse; al cerrarse, el foco vuelve a la foto que lo abrió.
+// Con movimiento reducido la foto solo aparece y desaparece.
+// "Cerrar" es solo el nombre de la X para lectores de pantalla (aprobado por el cliente).
+---
+
+<dialog class="lb">
+	<div class="lb__scrim"></div>
+	<div class="lb__panel" tabindex="-1">
+		<div class="lb__media"><img class="lb__img" alt="" /></div>
+		<div class="lb__body" hidden>
+			<h2 class="lb__title"></h2>
+			<p class="lb__text"></p>
+		</div>
+	</div>
+	<button class="lb__close" type="button" aria-label="Cerrar">
+		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+	</button>
+</dialog>
+
+<script>
+	import { gsap } from '../scripts/motion';
+
+	const dialog = document.querySelector<HTMLDialogElement>('dialog.lb');
+	if (dialog) {
+		const scrim = dialog.querySelector<HTMLElement>('.lb__scrim')!;
+		const panel = dialog.querySelector<HTMLElement>('.lb__panel')!;
+		const media = dialog.querySelector<HTMLElement>('.lb__media')!;
+		const body = dialog.querySelector<HTMLElement>('.lb__body')!;
+		const closeBtn = dialog.querySelector<HTMLElement>('.lb__close')!;
+		const img = dialog.querySelector<HTMLImageElement>('.lb__img')!;
+		const title = dialog.querySelector<HTMLElement>('.lb__title')!;
+		const text = dialog.querySelector<HTMLElement>('.lb__text')!;
+		const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+		const textOf = (id?: string) => (id && document.getElementById(id)?.textContent?.replace(/\s+/g, ' ').trim()) || '';
+		let opener: HTMLElement | null = null;
+		let busy = false;
+		let tl: gsap.core.Timeline | null = null;
+
+		// tamaño de la foto: lo más grande que cabe en la pantalla (y sobre el texto, si lo hay) sin recortarla
+		const fit = (ratio: number) => {
+			const cs = getComputedStyle(panel);
+			const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+			const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+			const textH = body.hidden ? 0 : body.offsetHeight + parseFloat(cs.rowGap || '0');
+			const maxW = panel.clientWidth - padX;
+			const maxH = panel.clientHeight - padY - textH;
+			let w = maxW;
+			let h = w / ratio;
+			if (h > maxH) {
+				h = Math.max(maxH, 120);
+				w = h * ratio;
+			}
+			media.style.width = `${Math.round(w)}px`;
+			media.style.height = `${Math.round(h)}px`;
+		};
+
+		// FLIP: la foto grande parte del lugar del marco en la página, escalada sin deformarse y recortada
+		// (clip-path) a la forma del marco; luego crece hasta su tamaño. Después entran título y texto.
+		const build = () => {
+			const from = opener?.getBoundingClientRect();
+			const to = media.getBoundingClientRect();
+			const t = gsap.timeline({ paused: true, defaults: { ease: 'power3.inOut' } });
+			t.fromTo(scrim, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: 'none' }, 0);
+			if (from && from.width && to.width) {
+				const s = Math.max(from.width / to.width, from.height / to.height);
+				const insetX = ((to.width * s - from.width) / 2 / s / to.width) * 100;
+				const insetY = ((to.height * s - from.height) / 2 / s / to.height) * 100;
+				t.fromTo(
+					media,
+					{
+						x: from.left + from.width / 2 - (to.left + to.width / 2),
+						y: from.top + from.height / 2 - (to.top + to.height / 2),
+						scale: s,
+						clipPath: `inset(${insetY}% ${insetX}% ${insetY}% ${insetX}% round ${12 / s}px)`,
+					},
+					{ x: 0, y: 0, scale: 1, clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 0.75 },
+					0,
+				);
+			}
+			t.fromTo(closeBtn, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'none' }, 0.35);
+			if (!body.hidden) {
+				t.fromTo(title, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 0.55).fromTo(
+					text,
+					{ opacity: 0, y: 16 },
+					{ opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' },
+					0.67,
+				);
+			}
+			return t;
+		};
+
+		const open = async (trigger: HTMLElement) => {
+			if (busy || dialog.open) return;
+			opener = trigger;
+			const src = trigger.querySelector('img');
+			img.src = src?.currentSrc || src?.src || '';
+			const titleId = trigger.dataset.lbTitle;
+			// solo las fotos de un servicio llevan su texto debajo
+			const service = !!titleId && titleId.startsWith('srv-');
+			title.textContent = service ? textOf(titleId) : '';
+			text.textContent = service ? textOf(trigger.dataset.lbText) : '';
+			body.hidden = !service;
+			if (titleId) dialog.setAttribute('aria-labelledby', titleId);
+			dialog.showModal();
+			document.documentElement.classList.add('lb-open');
+			fit(src && src.naturalWidth ? src.naturalWidth / src.naturalHeight : 4 / 3);
+			panel.focus({ preventScroll: true });
+			if (reduced.matches) return;
+			busy = true;
+			if (src) src.style.opacity = '0';
+			tl = build();
+			await tl.play();
+			if (src) src.style.opacity = '';
+			busy = false;
+		};
+
+		const close = async () => {
+			if (busy || !dialog.open) return;
+			const src = opener?.querySelector('img');
+			if (!reduced.matches && tl) {
+				busy = true;
+				if (src) src.style.opacity = '0';
+				await new Promise<void>((done) => {
+					tl!.eventCallback('onReverseComplete', () => done());
+					tl!.timeScale(1.3).reverse();
+				});
+				if (src) src.style.opacity = '';
+				busy = false;
+			}
+			dialog.close();
+			tl?.revert();
+			tl = null;
+			document.documentElement.classList.remove('lb-open');
+			opener?.focus({ preventScroll: true });
+		};
+
+		document.addEventListener('click', (e) => {
+			const trigger = (e.target as Element).closest<HTMLElement>('.lb-trigger');
+			if (trigger) open(trigger);
+		});
+		closeBtn.addEventListener('click', close);
+		// un clic en el fondo (fuera de la foto y del texto) cierra
+		dialog.addEventListener('click', (e) => {
+			if (e.target === dialog || e.target === scrim || e.target === panel) close();
+		});
+		dialog.addEventListener('cancel', (e) => {
+			e.preventDefault();
+			close();
+		});
+		// si cambia el tamaño de la pantalla con la foto abierta, se vuelve a ajustar
+		addEventListener('resize', () => {
+			if (!dialog.open || busy) return;
+			const src = opener?.querySelector('img');
+			fit(src && src.naturalWidth ? src.naturalWidth / src.naturalHeight : 4 / 3);
+		});
+	}
+</script>

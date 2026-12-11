@@ -2,33 +2,64 @@
   CSS de la página: lo que el kit de design-taste-frontend no trae (public/assets/system.css y layout.css
   hacen el resto: tokens, retícula, botones, tarjetas, movimiento).
   Las reglas marcadas "pedido por el cliente" son excepciones a la skill acordadas con el cliente:
-  hero con overlay, header que cambia con el scroll, fondos alternos, sombra en las tarjetas y revelado
-  de las secciones al hacer scroll.
+  hero con overlay, header que cambia con el scroll, fondos alternos, sombra en las tarjetas, ritmo de
+  secciones por contenido y animaciones con GSAP (src/scripts/motion.ts).
 */
 
-/* ---------------------------------------------------------------- ritmo: espaciados generosos */
-@media (min-width: 1024px) {
+/* ---------------------------------------------------------------- ritmo (pedido por el cliente)
+   Las secciones miden lo que su contenido (menos el hero, la escena 3D, la Sección 4 y la galería, que son
+   pantallas completas): entre el contenido de dos secciones quedan 96px en escritorio y 56px en celular,
+   y ningún hueco pasa de 120px. Las anclas del menú dejan sitio al header fijo. */
+html:root {
+  --sec-pad: 48px;
+  --head-gap: 56px;
+}
+
+@media (max-width: 767px) {
   html:root {
-    --padt: 144px;
-    --padb: 96px;
-    --head-gap: 64px;
+    --sec-pad: 28px;
+    --head-gap: 32px;
   }
 }
 
-/* una pantalla de escritorio baja (1024x768, 1280x800): el aire vuelve a la medida del kit */
-@media (min-width: 1024px) and (max-height: 820px) {
-  html:root {
-    --padt: 120px;
-    --padb: 72px;
-    --head-gap: 48px;
-  }
+main > section:not(.hero, #testimonios, #expertos, #galeria),
+footer.closing {
+  height: auto;
+  min-height: 0;
+  padding: var(--sec-pad) 0;
+}
+
+main > section:not(.hero, #testimonios, #expertos, #galeria) > .wrap,
+footer.closing > .wrap {
+  height: auto;
+}
+
+footer.closing {
+  padding: 56px 0 40px;
+}
+
+footer.closing > .wrap {
+  row-gap: var(--s-6);
+}
+
+footer.closing .closing__links {
+  padding-top: var(--s-5);
+}
+
+html footer.closing .footer__nav {
+  margin-top: 0;
+}
+
+main > section {
+  scroll-margin-top: var(--nav);
 }
 
 /* ---------------------------------------------------------------- tipografía (elegida por el cliente)
    Títulos h1, h2 y h3 en Instrument Serif (400), interlineado 1.05 y tracking ligeramente negativo;
    texto, botones y navegación en Inter 400 y 500 (las fuentes y --font-* están en Layout.astro). */
+/* los títulos de sección (h2) van grandes, de 6 a 8 vw en escritorio (pedido por el cliente) */
 html:root {
-  --t-h2: clamp(34px, 2.6vw + 22px, 60px);
+  --t-h2: clamp(40px, 6.2vw, 120px);
   --t-h3: clamp(24px, 0.8vw + 18px, 30px);
 }
 
@@ -63,8 +94,7 @@ h3 {
 }
 
 /* Inter solo se carga en 400 y 500: lo que el kit pone más grueso queda en 500 */
-.btn,
-.nav__link {
+.btn {
   font-weight: 500;
 }
 
@@ -81,118 +111,284 @@ img.is-missing {
   visibility: hidden;
 }
 
-/* ---------------------------------------------------------------- header (nav-centre)
-   El nombre de la empresa es largo: desde 1280 cabe en una línea en su columna. */
-.nav__logo {
-  font-size: 16px;
-  line-height: 1.15;
-  white-space: nowrap;
+/* ---------------------------------------------------------------- header (Header.astro, pedido por el cliente)
+   Fijo. Arriba del todo, transparente con texto azul marino sobre el hero crema; al hacer scroll se compacta y su
+   fondo (.hdr__bg) pasa a blanco translúcido con desenfoque. GSAP solo anima transform y opacity: el
+   fondo se encoge con scaleY (--hdr-k), la barra sube (--hdr-lift) y el logo se reduce (--hdr-logo).
+   Desde 1024: logo y nombre a la izquierda, enlaces al centro, "Conoce más" a la derecha. Bajo 1024: logo
+   y nombre, y el botón de menú, que abre los enlaces a pantalla completa. */
+html:root {
+  --nav: 88px;
 }
 
-/* Pedido por el cliente: arriba del todo, transparente con texto blanco sobre el hero; al hacer scroll
-   (Header.astro quita .is-top) se vuelve compacto, con fondo blanco translúcido y desenfoque.
-   Solo se animan transform y opacity: la barra no cambia de alto; su fondo (::before) se encoge con
-   scaleY, el contenido sube con translateY y el logo se reduce con scale. */
-.nav {
-  --nav-k: 0.84;
-  --nav-lift: -6px;
-  --nav-e: cubic-bezier(0.22, 1, 0.36, 1);
+@media (max-width: 1023px) {
+  html:root {
+    --nav: 72px;
+  }
+}
+
+.nav.hdr {
+  --hdr-k: 0.78;
+  --hdr-lift: -10px;
+  --hdr-logo: 0.78;
   background: transparent;
-  border-bottom-color: transparent;
+  border-bottom: 0;
+  color: var(--ink);
 }
 
-.nav::before {
-  content: "";
+.hdr__bg {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: rgb(255 255 255 / 0.78);
+  background: rgb(255 255 255 / 0.8);
   -webkit-backdrop-filter: saturate(1.4) blur(16px);
   backdrop-filter: saturate(1.4) blur(16px);
   box-shadow: inset 0 -1px 0 var(--line);
-  transform: scaleY(var(--nav-k));
-  transform-origin: top;
-  transition:
-    transform 0.5s var(--nav-e),
-    opacity 0.4s ease;
+  transform-origin: top center;
 }
 
-.nav > .nav__bar {
-  transform: translateY(var(--nav-lift));
-  transition: transform 0.5s var(--nav-e);
-}
-
-.nav .nav__logo img.brand-logo {
-  transform: scale(0.86);
-  transform-origin: left center;
-  transition: transform 0.5s var(--nav-e);
-}
-
-.nav.is-top {
-  --ink: #ffffff;
-  --line: rgb(255 255 255 / 0.28);
-  color: #ffffff;
-}
-
-.nav.is-top::before {
+.hdr.is-top .hdr__bg {
   opacity: 0;
-  transform: none;
 }
 
-.nav.is-top > .nav__bar,
-.nav.is-top .nav__logo img.brand-logo {
-  transform: none;
+.hdr__bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--s-6);
+  height: 100%;
 }
 
-/* Sin botón de menú (no hay texto para nombrarlo): bajo 1280 las cuatro palabras pasan a una segunda
-   fila de la barra, siempre a la vista. */
-@media (max-width: 1279px) {
-  html:root {
-    --nav: 104px;
-  }
-  .nav .nav__bar,
-  .nav--centre .nav__bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-content: center;
-    row-gap: 0;
-  }
-  .nav__logo {
-    flex: 1 1 100%;
-  }
-  html .nav .nav__links {
-    display: flex;
-    flex: 1 1 100%;
-    gap: var(--s-5);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .nav__links .nav__link {
-    padding-inline: 0;
-    height: 44px;
-  }
-  .nav {
-    --nav-k: 0.86;
-    --nav-lift: -7px;
-  }
+.hdr__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  justify-self: start;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
 }
 
-@media (max-width: 639px) {
-  html:root {
-    --nav: 112px;
+.nav .hdr__logo.brand-logo {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  transform-origin: left center;
+}
+
+.hdr__name {
+  font: 400 20px / 1.1 var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.hdr__links {
+  display: flex;
+  gap: var(--s-6);
+}
+
+.hdr__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  color: inherit;
+  font: 500 15px / 1 var(--font-text);
+  text-decoration: none;
+}
+
+/* subrayado: se dibuja de izquierda a derecha al pasar el cursor (y sale hacia la derecha) */
+.hdr__link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hdr__link:hover::after,
+.hdr__link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.hdr__cta {
+  justify-self: end;
+  height: 44px;
+}
+
+.hdr__toggle {
+  display: none;
+}
+
+.hdr__menu {
+  display: none;
+}
+
+/* de 1024 a 1439 el nombre pasa a dos líneas para que todo quepa en una fila; de 1024 a 1279, con letra y
+   espacios más chicos (a 20px ocupaba tres líneas y la última se cortaba) */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .hdr__name {
+    max-width: 13em;
   }
-  .nav__logo {
-    font-size: 15px;
-    white-space: normal;
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .hdr__bar {
+    column-gap: var(--s-4);
   }
-  html .nav .nav__links {
+  .hdr__brand {
+    gap: var(--s-2);
+  }
+  .hdr__name {
+    font-size: 16px;
+    max-width: 15em;
+  }
+  .hdr__links {
     gap: var(--s-4);
   }
 }
 
+/* bajo 1024: logo, nombre y botón de menú; los enlaces van en el menú a pantalla completa */
+@media (max-width: 1023px) {
+  .nav.hdr {
+    --hdr-k: 0.83;
+    --hdr-lift: -6px;
+    --hdr-logo: 0.82;
+  }
+  .hdr__bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .hdr__links,
+  .hdr__cta {
+    display: none;
+  }
+  .nav .hdr__logo.brand-logo {
+    width: 48px;
+    height: 48px;
+  }
+  .hdr__name {
+    font-size: 17px;
+    max-width: 14em;
+  }
+  .hdr__toggle {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-content: center;
+    gap: 5px;
+    width: 48px;
+    height: 48px;
+    margin-right: -10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .hdr__line {
+    display: block;
+    width: 24px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  /* menú a pantalla completa, de borde a borde: sin margen, borde ni sombra, y del ancho y alto de la
+     pantalla aunque algún estilo del kit cambie el contenedor */
+  .hdr__menu:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    display: flex;
+    align-items: center;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+    padding-top: var(--nav);
+    background: var(--p-inv-bg);
+    color: var(--p-inv-ink);
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .hdr__menu-links {
+    display: flex;
+    flex-direction: column;
+  }
+  /* cada enlace: número pequeño y nombre grande en Instrument Serif, con un separador claro de 1 px */
+  .hdr__menu-link {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding-block: var(--s-4);
+    border-top: 1px solid rgb(247 247 244 / 0.15);
+    color: inherit;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hdr__menu-link:last-child {
+    border-bottom: 1px solid rgb(247 247 244 / 0.15);
+  }
+  .hdr__menu-num {
+    min-width: 1.2em;
+    font: 400 14px / 1 var(--font-body);
+    letter-spacing: 0.04em;
+    opacity: 0.6;
+  }
+  .hdr__menu-label {
+    font: 400 clamp(46px, 13vw, 76px) / 1 var(--font-display);
+    letter-spacing: -0.025em;
+  }
+  /* al tocar o pasar el cursor: se desplaza 12 px a la derecha y pasa a turquesa claro. Excepción a "solo
+     transform y opacity" pedida por el cliente: el cambio de color del enlace */
+  .hdr__menu-num,
+  .hdr__menu-label {
+    transition:
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.3s ease;
+  }
+  .hdr__menu-link:is(:hover, :active, :focus-visible) :is(.hdr__menu-num, .hdr__menu-label) {
+    transform: translateX(12px);
+    color: #8fd0e0;
+  }
+  /* el contorno de foco va por dentro del enlace, sin salirse hacia los bordes */
+  .hdr__menu-link:focus-visible {
+    outline: 2px solid #8fd0e0;
+    outline-offset: -2px;
+  }
+  /* con el menú abierto, la barra va en blanco sobre el azul marino y sin su fondo claro */
+  .hdr.is-menu {
+    --ink: #ffffff;
+    color: #ffffff;
+  }
+  .hdr.is-menu .hdr__bg {
+    visibility: hidden;
+  }
+  html.menu-open {
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+  .hdr__menu-link:is(:hover, :active, :focus-visible) :is(.hdr__menu-num, .hdr__menu-label) {
+    transform: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .hdr__name {
+    font-size: 15px;
+  }
+}
+
 /* ---------------------------------------------------------------- logo del cliente (public/images/logo-v4-1.webp)
-   Reemplaza la marca del sorteo; conserva sus colores y su fondo blanco. */
-.nav__logo img.brand-logo,
+   Conserva sus colores y su fondo blanco (header y pie). */
 .brand-logo {
   width: 44px;
   height: 44px;
@@ -208,187 +404,277 @@ img.is-missing {
 }
 
 @media (max-width: 639px) {
-  .nav__logo img.brand-logo,
-  .brand-logo {
-    width: 36px;
-    height: 36px;
-  }
   .brand-logo--lg {
     width: 64px;
     height: 64px;
   }
 }
 
-/* ---------------------------------------------------------------- hero a pantalla completa (pedido por el cliente)
-   hero.webp de fondo, overlay en el azul marino de la paleta (más denso a la izquierda, donde va el texto)
-   y el título grande en blanco al pie de la pantalla. */
-.hero--full {
-  --ink: #ffffff;
-  --muted: rgb(255 255 255 / 0.86);
-  color: #ffffff;
-  background: var(--p-inv-bg);
+/* ---------------------------------------------------------------- hero como escena 3D (Hero.astro, pedido por el cliente)
+   Fondo crema, sin foto, al menos una pantalla, sin fijar. Capas: el frasco 3D (lienzo, z-index 2) detrás;
+   el título, el subtítulo y el botón (z-index 3) delante, así el frasco nunca tapa letras.
+   En escritorio el título va centrado en alto y el frasco a su derecha; en celular, el título arriba y el
+   frasco debajo. */
+html main > section.hero--3d {
+  --h: 1;
+  height: auto;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 0;
+  overflow: visible;
+  background: var(--p-bg);
+  color: var(--p-ink);
+}
+
+.hero__pin {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
   overflow: hidden;
 }
 
-.hero--full > .hero__bg {
+.hero__canvas {
   position: absolute;
   inset: 0;
-  z-index: -2;
+  z-index: 2;
+  display: block;
   width: 100%;
   height: 100%;
-  max-width: none;
-  object-fit: cover;
-  object-position: 62% 50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
 }
 
-.hero__veil {
+.hero--3d.is-3d .hero__canvas {
+  opacity: 1;
+}
+
+/* imagen fija del frasco (frasco.webp, generada con el mismo modelo 3D): se ve al abrir la página, en el
+   mismo lugar y tamaño que el frasco 3D en reposo, y se desvanece cuando el 3D está listo. Va en una caja del
+   tamaño del lienzo; las medidas salen de la cámara del hero, en % y en cqh (alto de esa caja). */
+.hero__pin {
+  overflow: clip;
+}
+
+.hero__stillbox {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(90deg, rgb(22 40 60 / 0.9) 0%, rgb(22 40 60 / 0.72) 48%, rgb(22 40 60 / 0.42) 100%),
-    linear-gradient(0deg, rgb(22 40 60 / 0.55) 0%, rgb(22 40 60 / 0) 55%);
+  z-index: 2;
+  container-type: size;
+  pointer-events: none;
 }
 
-.hero--full > .wrap,
-.hero--full .hero__content {
+.hero__still {
+  position: absolute;
+  top: 23.43%;
+  left: calc(90% - 56.26cqh);
+  width: auto;
+  height: 59.79%;
+  max-width: none;
+  transition: opacity 0.8s ease;
+}
+
+.hero--3d.is-3d .hero__still {
+  opacity: 0;
+}
+
+/* caja más alta que ancha: el frasco va centrado y más chico, debajo del título */
+@container (max-aspect-ratio: 1/1) {
+  .hero__still {
+    top: 62.27%;
+    left: calc(50% - 23.02cqh);
+    height: 34.63%;
+  }
+}
+
+.hero--3d.is-fallback .hero__canvas {
+  display: none;
+}
+
+.hero--3d .wrap {
+  position: relative;
+  z-index: auto;
   height: 100%;
 }
 
 .hero--full .hero__content {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: center;
   gap: var(--s-6);
+  min-height: 100vh;
+  min-height: 100svh;
+  /* el título empieza al menos 96px debajo del header */
+  padding: calc(var(--nav) + 96px) 0 clamp(32px, 6vh, 64px);
 }
 
 .hero--full h1 {
-  color: #ffffff;
-  font-size: clamp(46px, 4.6vw + 30px, 96px);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  max-width: 13ch;
+  position: relative;
+  z-index: 3;
+  color: var(--p-ink);
+  font-size: clamp(48px, 9vw, 168px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  max-width: 12ch;
+}
+
+.hero--full .hero__lead,
+.hero--full .btn-row {
+  position: relative;
+  z-index: 3;
 }
 
 .hero--full .hero__lead {
-  color: rgb(255 255 255 / 0.9);
+  color: var(--p-ink);
   font-size: clamp(18px, 1.2vw + 8px, 22px);
   line-height: 1.5;
   max-width: 36ch;
   margin: 0;
 }
 
-/* entrada del hero (pedida por el cliente): cada palabra del título sube con fade-in, escalonada 80 ms;
-   luego el subtítulo y el botón. La foto pasa de 1.05 a 1 en 1.5 s. Solo sin movimiento reducido. */
+/* celular: el título arriba y el frasco en la mitad de abajo (Hero.astro), sin cruzarse */
+@media (max-aspect-ratio: 1/1) {
+  .hero--full .hero__content {
+    justify-content: flex-start;
+  }
+}
+
+/* movimiento reducido: el frasco queda quieto (Hero.astro) */
+@media (prefers-reduced-motion: reduce) {
+  .hero__canvas {
+    transition: none;
+  }
+}
+
+/* entrada del hero con GSAP (src/scripts/motion.ts): el título aparece letra por letra, sin máscaras.
+   Cada palabra va en un bloque en línea, así nunca se parte entre dos renglones */
+.hero--full .hwm {
+  display: inline-block;
+  vertical-align: bottom;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
 .hero--full .hw {
   display: inline-block;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .hero--full > .hero__bg {
-    animation: hx-zoom 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .hero--full .hw {
-    animation: hx-up 1s cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-delay: calc(150ms + var(--i) * 80ms);
-  }
-  .hero--full .hero__lead {
-    animation: hx-up 1s cubic-bezier(0.22, 1, 0.36, 1) 700ms both;
-  }
+/* en celular, el botón del hero deja libre la esquina del botón fijo de teléfono */
+@media (max-width: 767px) {
   .hero--full .btn-row {
-    animation: hx-up 1s cubic-bezier(0.22, 1, 0.36, 1) 820ms both;
-  }
-}
-
-@keyframes hx-up {
-  from {
-    opacity: 0;
-    transform: translateY(0.45em);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes hx-zoom {
-  from {
-    transform: scale(1.05);
-  }
-  to {
-    transform: scale(1);
+    margin-bottom: 64px;
   }
 }
 
 /* ---------------------------------------------------------------- botones (pedido por el cliente)
-   El cambio de color es una capa (::before) que aparece con opacity; la flecha se desplaza 4px. */
-.btn--primary {
+   Con el cursor: un relleno más oscuro entra de izquierda a derecha (capa ::before con scaleX) y sale por la
+   derecha; la flecha sale por la derecha y vuelve a entrar desde la izquierda. Al presionar (también en
+   celular y tablet) el botón se encoge al 97 %. Solo transform y opacity; con movimiento reducido, el relleno
+   solo aparece (opacity) y no hay desplazamientos. */
+.btn--primary,
+.btn--secondary {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-tap-highlight-color: transparent;
 }
 
-.btn--primary::before {
+.btn--primary::before,
+.btn--secondary::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: color-mix(in oklab, var(--action) 76%, var(--p-ink));
-  opacity: 0;
-  transition: opacity 0.45s ease;
+  background: color-mix(in oklab, var(--action) 70%, var(--p-ink));
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.btn--secondary::before {
+  background: color-mix(in oklab, var(--action) 12%, transparent);
 }
 
 html .btn--primary:hover {
   background: var(--action);
 }
 
-.btn .m-arrow {
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+.btn:active {
+  transform: scale(0.97);
+}
+
+@keyframes btn-arrow {
+  0% { transform: translateX(0); opacity: 1; }
+  45% { transform: translateX(12px); opacity: 0; }
+  46% { transform: translateX(-12px); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .btn--primary:hover::before {
-    opacity: 1;
+  .btn--primary:hover::before,
+  .btn--secondary:hover::before {
+    transform: scaleX(1);
+    transform-origin: 0% 50%;
   }
   .btn:hover .m-arrow {
-    transform: translateX(4px);
+    animation: btn-arrow 0.6s cubic-bezier(0.65, 0, 0.35, 1);
   }
 }
 
-/* ---------------------------------------------------------------- Sección 1 (#acerca-de): split con foto */
+@media (prefers-reduced-motion: reduce) {
+  .btn--primary::before,
+  .btn--secondary::before {
+    transform: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .btn--primary:hover::before,
+  .btn--secondary:hover::before {
+    transform: none;
+    opacity: 1;
+  }
+  .btn:hover .m-arrow {
+    animation: none;
+  }
+  .btn:active {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Sección 1 (#calidad): split con foto
+   La foto acompaña al texto en su columna, con 60vh de alto como mínimo en escritorio. */
 .split__photo {
-  height: min(640px, calc(100svh - var(--padt) - var(--padb) - var(--bar)));
+  height: max(60vh, 100%);
+  min-height: 60vh;
 }
 
 @media (max-width: 1023px) {
   .split__photo {
     height: auto;
+    min-height: 0;
     aspect-ratio: 4 / 3;
     margin-top: var(--s-6);
   }
 }
 
-#acerca-de .rows li {
+#calidad .rows li {
   padding-block: var(--s-3);
 }
 
-@media (min-width: 640px) and (max-width: 1023px) {
-  #acerca-de {
-    --h: 2;
-  }
-  #acerca-de .split__photo {
-    aspect-ratio: 4 / 5;
-  }
+#calidad > .wrap {
+  align-items: stretch;
 }
 
-#acerca-de {
-  --hm: 2;
+/* más aire arriba de la Sección 1, para que nada (ni el botón "Conoce más" del hero) quede contra su borde
+   superior; se ajusta la sección, no el botón */
+html main > section#calidad {
+  padding-top: calc(var(--sec-pad) + 48px);
 }
 
 /* ---------------------------------------------------------------- Servicios: banda gris y tarjetas
    Pedido por el cliente: tarjetas con fondo y sombra suave; al pasar el cursor suben 6px, la foto hace un
-   zoom de 1.04 dentro de su marco y crece la sombra. La sombra grande es una capa (::after) que solo
-   cambia de opacity. Solo con un mouse: al tocar con el dedo la tarjeta no se queda levantada. */
+   zoom de 1.04 dentro de su marco (GSAP, src/scripts/motion.ts) y crece la sombra. Solo con un mouse. */
 .card.card--open.card--service {
   position: relative;
   isolation: isolate;
@@ -399,10 +685,6 @@ html .btn--primary:hover {
   box-shadow:
     0 1px 2px rgb(22 40 60 / 0.06),
     0 12px 32px -20px rgb(22 40 60 / 0.3);
-  transition:
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--rv-d, 0ms),
-    translate 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--rv-d, 0ms);
 }
 
 .card--service::after {
@@ -434,24 +716,15 @@ html .btn--primary:hover {
   padding-bottom: var(--s-6);
 }
 
-.card--service .frame__img {
-  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
+/* la sombra grande aparece con opacity; la elevación de 8px y el zoom de la foto los hace GSAP */
 @media (hover: hover) and (pointer: fine) {
-  .card.card--open.card--service:hover {
-    transform: translateY(-6px);
-  }
   .card--service:hover::after {
     opacity: 1;
-  }
-  .card--service:hover .frame__img {
-    transform: scale(1.04);
   }
 }
 
 /* de 1024 a 1279 el kit pasa las tarjetas con panel a dos por fila (2 + 1); aquí el panel es una foto,
-   no una interfaz, así que las tres siguen en una fila y la sección cabe en su pantalla */
+   no una interfaz, así que las tres siguen en una fila */
 @media (min-width: 1024px) and (max-width: 1279px) {
   #servicios .grid > .card.card--service {
     grid-column: auto / span 4;
@@ -468,43 +741,35 @@ html .btn--primary:hover {
 }
 
 #servicios .panel {
-  --p-h: 280px;
+  --p-h: 60vh;
   aspect-ratio: auto;
   height: var(--p-h);
 }
 
-@media (min-width: 640px) and (max-width: 1023px) {
-  #servicios {
-    --h: 2;
-  }
+@media (max-width: 1023px) {
   #servicios .panel {
-    --p-h: 200px;
-  }
-}
-
-#servicios {
-  --hm: 2;
-}
-
-@media (min-width: 1024px) and (max-height: 820px) {
-  #servicios .panel {
-    --p-h: 180px;
+    --p-h: 340px;
   }
 }
 
 @media (max-width: 639px) {
   #servicios .panel {
-    --p-h: 160px;
+    --p-h: 260px;
   }
 }
 
 /* ---------------------------------------------------------------- Sección 3 (#contacto): banda azul marino
-   La dirección puesta en grande; teléfono y correo debajo, en las dos columnas del split. */
+   Texto en siete columnas (la dirección en grande; teléfono y correo debajo) y hero.webp en las otras
+   cinco, con 60vh de alto como mínimo en escritorio. */
+#contacto > .wrap {
+  align-items: stretch;
+}
+
 .contact-lines {
   display: grid;
-  gap: var(--s-9);
+  gap: var(--s-5);
   font-style: normal;
-  margin-top: var(--s-9);
+  margin-top: var(--s-8);
 }
 
 .contact-lines p {
@@ -514,14 +779,11 @@ html .btn--primary:hover {
 }
 
 .contact-lines .contact-lines__address {
-  font-size: clamp(52px, 7.4vw, 120px);
+  margin-bottom: var(--s-5);
+  font-size: clamp(44px, 4.8vw, 84px);
   line-height: 1.02;
   letter-spacing: -0.03em;
   max-width: 16ch;
-}
-
-.contact-lines__row {
-  row-gap: var(--s-5);
 }
 
 .contact-lines a {
@@ -529,20 +791,52 @@ html .btn--primary:hover {
   overflow-wrap: anywhere;
 }
 
-@media (min-width: 640px) and (max-width: 1023px) {
-  .contact-lines {
-    gap: var(--s-9);
-    margin-top: var(--s-9);
-  }
-  .contact-lines .contact-lines__address {
-    font-size: 12.5vw;
+.contact__photo {
+  min-height: 60vh;
+}
+
+@media (max-width: 1023px) {
+  .contact__photo {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+    margin-top: var(--s-7);
   }
 }
 
 /* ---------------------------------------------------------------- Sección 4 (#expertos, pinned-chapters)
-   Estático (movimiento reducido o pantalla baja): conserva sus dos pantallas y las fotos crecen. */
+   Animada (desde 1024): la foto ocupa casi todo el alto de la pantalla fija, así el contenido la llena
+   y no queda aire arriba ni abajo. Estática (movimiento reducido, tableta, celular): mide lo que su
+   contenido, con el mismo aire que las demás secciones, y sus fotos crecen. */
+main [data-moment="pinned-chapters"][data-moment].is-live .mo-pc__visuals {
+  aspect-ratio: auto;
+  height: calc(100svh - var(--nav) - 32px);
+  max-height: none;
+}
+
+/* de 1024 a 1279 el kit estira el bloque fijo (flex) al alto de toda la sección: vuelve a una pantalla */
+main [data-moment="pinned-chapters"][data-moment].is-live > .mo-pc__grid {
+  flex: none;
+}
+
+/* el bloque fijo se queda bajo el header (no detrás): así empieza a 16px del borde de la sección y no
+   deja aire de más después de Contacto */
+html main [data-moment="pinned-chapters"][data-moment].is-live > .mo-pc__grid {
+  top: var(--nav);
+  height: calc(100svh - var(--nav));
+  min-height: 0;
+  padding-top: 0;
+}
+
+/* el título se limita al alto de la pantalla: en pantallas anchas y bajas (1920x1080) el texto era más alto
+   que la pantalla fija y el final del último párrafo quedaba cortado bajo la galería */
+html main > section#expertos[data-moment].is-live h2 {
+  font-size: min(6.2vw, 9svh);
+}
+
 main > section#expertos[data-moment][data-moment]:not(.is-live) {
-  height: calc(2 * 100svh);
+  height: auto;
+  min-height: 0;
+  padding: var(--sec-pad) 0;
 }
 
 @media (min-width: 640px) {
@@ -557,6 +851,9 @@ main > section#expertos[data-moment][data-moment]:not(.is-live) {
 /* ---------------------------------------------------------------- Galería: las fotos de borde a borde
    (pedido por el cliente): una pantalla, cuatro columnas en escritorio y dos por fila bajo 1024. */
 main > section#galeria {
+  height: 100vh;
+  height: 100svh;
+  min-height: 0;
   padding: 0;
 }
 
@@ -584,101 +881,615 @@ main > section#galeria {
   margin: 0;
 }
 
-.wall__item > img {
+.wall__item img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* fila horizontal (motion.ts pone .gallery--track solo con GSAP, movimiento y desde 768 px): las cuatro
+   fotos en una fila; la primera y la última empiezan y terminan al centro de la pantalla */
+#galeria.gallery--track {
+  overflow: hidden;
+}
+#galeria.gallery--track .wall {
+  display: flex;
+  gap: 2vw;
+  width: max-content;
+  padding: 10svh 27vw;
+}
+#galeria.gallery--track .wall__item {
+  flex: none;
+  width: 46vw;
+  height: 100%;
+}
+
+/* la foto lleva el paralaje (GSAP); el zoom del hover va en su botón */
+#galeria .lb-trigger {
   transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .wall__item:hover > img {
+  #galeria .wall__item:hover .lb-trigger {
     transform: scale(1.03);
   }
 }
 
-/* ---------------------------------------------------------------- Sección 5 (#testimonios, word-highlight) */
-#testimonios .mo-wh__text {
-  margin-top: var(--s-8);
+/* ---------------------------------------------------------------- Sección 5 (#testimonios): escena 3D (pedida por el cliente)
+   Tres pantallas de scroll (300 vh); el lienzo y los textos se quedan fijos (sticky) mientras el frasco
+   gira y se desplaza, el fondo pasa de crema a azul profundo y regresa (.scene3d__tint) y el título cambia
+   de tamaño y de posición (Scene.astro, con scrub). Sin WebGL o sin script, una foto normal ocupa el lugar
+   del frasco. Con movimiento reducido, la sección no se fija (abajo). */
+main > section#testimonios {
+  --h: 3;
+  padding: 0;
+  background: var(--p-bg);
 }
 
-/* ---------------------------------------------------------------- pie: banda azul marino, el logo arriba y el
-   nombre puesto en grande al pie de la fila */
+/* capas de la sección fija: el fondo azul (0), el frasco (1) y el texto (2), siempre encima del frasco */
+.scene3d__tint {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--p-inv-bg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scene3d__sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.scene3d__stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.scene3d__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.scene3d.is-3d .scene3d__canvas {
+  opacity: 1;
+}
+
+main > section#testimonios .scene3d__text {
+  position: relative;
+  z-index: 2;
+  height: auto;
+  padding-top: calc(var(--nav) + 32px);
+  pointer-events: none;
+}
+
+#testimonios h2 {
+  font-size: clamp(44px, 6.2vw, 112px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  max-width: 14ch;
+}
+
+.scene3d__lead {
+  margin-top: var(--s-5);
+  max-width: 30ch;
+  font: 400 clamp(22px, 1.6vw + 10px, 34px) / 1.3 var(--font-display);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.scene3d__lead strong {
+  font-weight: 400;
+  color: var(--accent);
+}
+
+/* los tres servicios en el espacio azul (Scene.astro): solo con la sección fijada (GSAP activo, movimiento y
+   desde 768 px); en la mitad derecha, en blanco sobre el azul */
+.scene3d__services {
+  display: none;
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  html.gs-motion .scene3d__services {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    right: max(var(--gut), (100% - var(--container)) / 2);
+    z-index: 2;
+    display: grid;
+    gap: clamp(20px, 3.5svh, 40px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: #ffffff;
+    transform: translateY(-45%);
+    pointer-events: none;
+  }
+  html.gs-motion .scene3d__services li {
+    display: grid;
+    gap: 8px;
+    padding-top: clamp(14px, 2.4svh, 24px);
+    border-top: 1px solid rgb(255 255 255 / 0.22);
+  }
+  html.gs-motion .scene3d__services h3 {
+    font: 400 clamp(26px, 2.4vw, 42px) / 1.05 var(--font-display);
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+  html.gs-motion .scene3d__services p {
+    max-width: 40ch;
+    font-size: clamp(15px, 0.4vw + 12px, 18px);
+    line-height: 1.45;
+    color: rgb(255 255 255 / 0.82);
+  }
+}
+
+/* imagen fija del frasco (frasco.webp): a la derecha, del alto del frasco 3D en reposo */
+.scene3d__fallback {
+  display: none;
+  position: absolute;
+  right: max(var(--gut), (100% - var(--container)) / 2);
+  bottom: 8%;
+  width: auto;
+  height: 76%;
+  max-width: none;
+}
+
+html:not(.scene-js) .scene3d__fallback,
+.scene3d.is-fallback .scene3d__fallback {
+  display: block;
+}
+
+.scene3d.is-fallback .scene3d__canvas {
+  display: none;
+}
+
+/* sin fijar (celular, movimiento reducido o sin GSAP): centrada en su bloque, debajo del texto */
+@media (prefers-reduced-motion: reduce), (max-width: 767px) {
+  .scene3d__fallback {
+    right: auto;
+    left: 50%;
+    bottom: 0;
+    height: 75%;
+    transform: translateX(-74%);
+  }
+}
+html:not(.gs-motion) .scene3d__fallback {
+  right: auto;
+  left: 50%;
+  bottom: 0;
+  height: 75%;
+  transform: translateX(-74%);
+}
+
+/* celular y movimiento reducido: la sección se muestra normal, sin fijar: los textos arriba y el frasco
+   debajo, en su propio bloque (sin cruzar el texto) */
+@media (prefers-reduced-motion: reduce), (max-width: 767px) {
+  .scene3d__canvas {
+    transition: none;
+  }
+  html main > section#testimonios {
+    height: auto;
+    min-height: 0;
+    padding: var(--sec-pad) 0;
+  }
+  .scene3d__sticky {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+  main > section#testimonios .scene3d__text {
+    order: -1;
+    padding-top: 0;
+  }
+  .scene3d__stage {
+    position: relative;
+    inset: auto;
+    height: 70vh;
+    height: 70svh;
+    margin-top: var(--s-6);
+  }
+}
+
+/* celular: el escenario del frasco mide 55 % de la pantalla (con 70 % quedaba un hueco sobre el frasco) */
+@media (max-width: 767px) {
+  html .scene3d__stage {
+    height: 55svh;
+  }
+}
+
+/* sin GSAP (no cargó o aún no carga): la Sección 5 tampoco se fija; motion.ts pone .gs-motion en <html>
+   solo cuando GSAP está activo y hay movimiento */
+html:not(.gs-motion) main > section#testimonios {
+  height: auto;
+  min-height: 0;
+  padding: var(--sec-pad) 0;
+}
+html:not(.gs-motion) .scene3d__sticky {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: auto;
+}
+html:not(.gs-motion) main > section#testimonios .scene3d__text {
+  order: -1;
+  padding-top: 0;
+}
+html:not(.gs-motion) .scene3d__stage {
+  position: relative;
+  inset: auto;
+  height: 70vh;
+  height: 70svh;
+  margin-top: var(--s-6);
+}
+
+/* ---------------------------------------------------------------- pie "Acerca de" (Footer.astro, pedido por el cliente)
+   saneamiento.webp a pantalla completa con overlay oscuro; el logo a la izquierda y el nombre muy grande a
+   su lado; debajo, con separación amplia, la dirección y el teléfono; al final, las redes. En celular, igual
+   pero con el nombre más chico. */
+html footer.closing.closing--photo {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(var(--nav) + 48px) 0 40px;
+  overflow: hidden;
+  background: var(--p-inv-bg);
+  color: #ffffff;
+}
+
+.closing__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+.closing__veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgb(22 40 60 / 0.92) 0%, rgb(22 40 60 / 0.78) 55%, rgb(22 40 60 / 0.6) 100%),
+    linear-gradient(0deg, rgb(22 40 60 / 0.5) 0%, rgb(22 40 60 / 0) 60%);
+}
+
+html footer.closing.closing--photo > .closing__grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: clamp(20px, 3vw, 48px);
+  row-gap: clamp(48px, 8vh, 96px);
+  align-items: start;
+}
+
+.closing__main {
+  display: grid;
+  row-gap: clamp(56px, 10vh, 112px);
+}
+
+.closing__links {
+  grid-column: 2;
+}
+
 .closing__name {
-  margin: auto 0 0;
-  font: var(--display-weight) clamp(40px, 6.4vw, 104px) / 0.98 var(--font-display);
+  margin: 0;
+  color: #ffffff;
+  font: var(--display-weight) clamp(40px, 8.4vw, 160px) / 0.95 var(--font-display);
   letter-spacing: -0.035em;
-  max-width: 18ch;
+  max-width: 14ch;
+}
+
+.closing__contact {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  column-gap: clamp(32px, 6vw, 112px);
+  row-gap: var(--s-5);
+  font-style: normal;
+}
+
+.closing__contact p {
+  margin: 0;
+  color: #ffffff;
+  font: 400 clamp(24px, 2.4vw, 40px) / 1.15 var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.closing__address {
+  max-width: 16ch;
+}
+
+@media (max-width: 767px) {
+  html footer.closing.closing--photo {
+    padding: calc(var(--nav) + 32px) 0 32px;
+  }
+  .closing__name {
+    font-size: clamp(30px, 9.5vw, 56px);
+  }
+  .closing__contact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .closing__contact p {
+    font-size: 24px;
+  }
 }
 
 .footer__nav a {
   text-decoration: none;
 }
 
-/* ---------------------------------------------------------------- revelado escalonado al hacer scroll (pedido por el cliente)
-   Layout.astro pone .rv-js en <html> (solo con IntersectionObserver y sin movimiento reducido) y marca
-   cada título, párrafo, fila, tarjeta, foto y dato con .rv-item; al entrar en pantalla recibe .is-in y
-   un retraso --rv-d (90 ms entre los que entran a la vez). Se usa la propiedad translate, para que no
-   choque con el transform del hover de las tarjetas. */
-.rv-js .rv-item {
-  opacity: 0;
-  translate: 0 32px;
-  transition:
-    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--rv-d, 0ms),
-    translate 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--rv-d, 0ms);
-}
-
-.rv-js .rv-item.is-in {
-  opacity: 1;
-  translate: none;
-}
-
-@media (max-width: 639px) {
-  .rv-js .rv-item {
-    translate: 0 20px;
-  }
-}
-
-.rv-js .deco-line.rv-item {
-  opacity: 1;
-  translate: none;
-  transform: scaleX(0);
-  transition: transform 1.1s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--rv-d, 0ms) + 200ms);
-}
-
-.rv-js .deco-line.rv-item.is-in {
-  transform: scaleX(1);
-}
-
-@media print {
-  .rv-js .rv-item {
-    opacity: 1;
-    translate: none;
-    transform: none;
-  }
-}
-
-/* ---------------------------------------------------------------- movimiento reducido: sin animaciones
-   (el hero y el revelado ya no se activan; aquí se quitan las transiciones y los movimientos del hover
-   y del header) */
+/* ---------------------------------------------------------------- movimiento reducido: sin transiciones de
+   movimiento (GSAP ya no mueve nada: los elementos solo aparecen) */
 @media (prefers-reduced-motion: reduce) {
-  .nav::before,
-  .nav > .nav__bar,
-  .nav .nav__logo img.brand-logo,
+  .hdr__link::after,
   .btn--primary::before,
   .btn .m-arrow,
-  .card.card--open.card--service,
   .card--service::after,
-  .card--service .frame__img,
-  .wall__item > img {
+  #galeria .lb-trigger {
     transition: none;
   }
-  .card.card--open.card--service:hover,
-  .card--service:hover .frame__img,
-  .wall__item:hover > img,
+  #galeria .wall__item:hover .lb-trigger,
   .btn:hover .m-arrow {
     transform: none;
   }
 }
+
+/* ---------------------------------------------------------------- foto a pantalla completa (pedido por el cliente)
+   Lightbox.astro: cada foto clicable es un botón que llena su marco; al abrir, la foto crece desde su
+   lugar hasta llenar la pantalla (la animación la hace el script, con transform y clip-path). */
+.lb-trigger,
+html .frame > .lb-trigger,
+html .panel > .lb-trigger {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.lb-trigger > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+.lb-trigger:focus-visible {
+  outline: 2px solid var(--p-ink);
+  outline-offset: -4px;
+}
+
+html.lb-open {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* la foto a pantalla completa (Lightbox.astro): fondo negro al 92%, la foto lo más grande que cabe (su
+   tamaño lo pone el script) y, si es de un servicio, su título y su texto debajo, en blanco */
+dialog.lb {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+dialog.lb[open] {
+  display: block;
+}
+
+dialog.lb::backdrop {
+  background: transparent;
+}
+
+.lb__scrim {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.92);
+}
+
+.lb__panel {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  row-gap: var(--s-6);
+  padding: 72px clamp(16px, 4vw, 64px) clamp(24px, 4vh, 48px);
+  outline: none;
+}
+
+.lb__media {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  background: #111111;
+}
+
+.lb__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+.lb__body {
+  display: grid;
+  gap: var(--s-3);
+  width: min(100%, 60ch);
+  color: #ffffff;
+  text-align: center;
+}
+
+.lb__body[hidden] {
+  display: none;
+}
+
+.lb__title {
+  color: #ffffff;
+  font-size: clamp(28px, 1.6vw + 16px, 44px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.lb__text {
+  color: rgb(255 255 255 / 0.82);
+  font-size: clamp(16px, 0.3vw + 14px, 19px);
+  line-height: 1.55;
+}
+
+.lb__close {
+  position: fixed;
+  z-index: 2;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.lb__close:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+
+.lb__close svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.lb__close:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* celular: la foto ocupa todo el ancho de la pantalla */
+@media (max-width: 767px) {
+  .lb__panel {
+    padding: 72px 0 24px;
+    row-gap: var(--s-5);
+  }
+  .lb__body {
+    width: auto;
+    padding-inline: 24px;
+    text-align: left;
+  }
+}
+
+/* ---------------------------------------------------------------- botón fijo de teléfono (pedido por el cliente)
+   Solo en celular: un círculo en el azul petróleo, abajo a la derecha, por encima de la página y por debajo
+   del panel de fotos (que va en la capa superior del navegador). */
+.call-fab {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .call-fab {
+    position: fixed;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 999px;
+    background: var(--p-action);
+    color: var(--p-action-ink);
+    box-shadow: 0 10px 24px -8px rgb(22 40 60 / 0.5);
+  }
+  .call-fab svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+  }
+  .call-fab:focus-visible {
+    outline: 2px solid var(--p-ink);
+    outline-offset: 3px;
+  }
+}
+
+/* ---------------------------------------------------------------- transición entre secciones (motion.ts)
+   Una capa del color de la sección anterior cubre la primera pantalla de cada sección y se recoge hacia
+   arriba (scaleY). Solo con movimiento; motion.ts la crea y la quita. */
+main > section:not(.hero),
+footer.closing {
+  position: relative;
+}
+
+.sec-wipe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  height: min(100%, 100vh);
+  height: min(100%, 100svh);
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- franja azul profundo (About.astro, pedida por el cliente)
+   Entre la Sección 1 y Servicios, sin texto: el bloque de color entra desde la izquierda (motion.ts). */
+.band {
+  position: relative;
+  height: 96px;
+  overflow: hidden;
+  background: var(--p-bg);
+}
+
+.band__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--p-inv-bg);
+}
+
+@media (max-width: 767px) {
+  .band {
+    height: 56px;
+  }
+}
+

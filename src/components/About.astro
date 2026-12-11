@@ -8,12 +8,12 @@ const items = [
 ];
 ---
 
-<section class="section" id="acerca-de" aria-labelledby="acerca-de-h">
+<section class="section" id="calidad" aria-labelledby="acerca-de-h">
 	<div class="wrap grid grid--top fill">
 		<div class="span-6">
 			<div class="section-head">
 				<h2 id="acerca-de-h">Calidad y Saneamiento Ambiental Garantizados</h2>
-				<p>
+				<p id="acerca-de-p">
 					En MANTENIMIENTO Y LIMPIEZA HGD, S.A. DE C.V. ofrecemos servicios especializados que aseguran espacios
 					limpios y saludables, adaptándonos a las necesidades de cada cliente para resultados excepcionales y
 					sostenibles.
@@ -37,7 +37,12 @@ const items = [
 			</div>
 		</div>
 		<div class="frame frame--photo split__photo span-6 start-7">
-			<img class="frame__img" src="/images/calidad.webp" alt="" loading="lazy" data-source="client" data-subject="acerca de" />
+			<button class="lb-trigger" type="button" aria-labelledby="acerca-de-h" data-lb-title="acerca-de-h" data-lb-text="acerca-de-p">
+				<img class="frame__img" src="/images/calidad.webp" alt="" loading="lazy" data-source="client" data-subject="acerca de" />
+			</button>
 		</div>
 	</div>
 </section>
+
+<!-- franja azul profundo entre la Sección 1 y Servicios (pedida por el cliente; sin texto, motion.ts la anima) -->
+<div class="band" aria-hidden="true"><span class="band__fill"></span></div>
