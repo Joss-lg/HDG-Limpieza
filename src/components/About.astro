@@ -1,5 +1,10 @@
 ---
 // Sección 1: texto a la izquierda, foto a la derecha (split 6/6). Foto: public/images/calidad.webp
+// Rediseño (dic 2026, referencia karensadasi.com.mx): etiqueta "¿Por qué elegirnos?" arriba del título,
+// parte del título en turquesa, la lista con palomitas turquesa (como la lista con ✓ de la referencia),
+// el botón principal redondeado y una etiqueta blanca flotando sobre la foto.
+// Las clases .split__photo, .rows y .btn-row se quedan porque motion.ts las usa para las animaciones.
+// Estilos nuevos en src/styles/hdg.css (sección "4. calidad").
 const items = [
 	'Limpieza profunda y desinfección profesional en todo tipo de instalaciones.',
 	'Uso de técnicas ecoamigables que protegen el medio ambiente y la salud.',
@@ -12,25 +17,29 @@ const items = [
 	<div class="wrap grid grid--top fill">
 		<div class="span-6">
 			<div class="section-head">
-				<h2 id="acerca-de-h">Calidad y Saneamiento Ambiental Garantizados</h2>
+				<p class="eyebrow-tag">¿Por qué elegirnos?</p>
+				<h2 id="acerca-de-h">Calidad y <span class="accent">Saneamiento Ambiental</span> Garantizados</h2>
 				<p id="acerca-de-p">
 					En MANTENIMIENTO Y LIMPIEZA HGD, S.A. DE C.V. ofrecemos servicios especializados que aseguran espacios
 					limpios y saludables, adaptándonos a las necesidades de cada cliente para resultados excepcionales y
 					sostenibles.
 				</p>
 			</div>
-			<ul class="rows">
+			<ul class="rows ticks">
 				{
 					items.map((item) => (
 						<li>
+							<span class="ticks__icon" aria-hidden="true">
+								<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+							</span>
 							<span class="rows__name">{item}</span>
 						</li>
 					))
 				}
 			</ul>
 			<div class="btn-row">
-				<a class="btn btn--secondary" href="#servicios"
-					>Conoce más<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"
+				<a class="btn btn--primary btn--round" href="#servicios"
+					>Conoce nuestros servicios<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"
 						><path class="m-arrow__stem" d="M1 6h8"></path><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"></path></svg
 					></a
 				>
@@ -40,6 +49,7 @@ const items = [
 			<button class="lb-trigger" type="button" aria-labelledby="acerca-de-h" data-lb-title="acerca-de-h" data-lb-text="acerca-de-p">
 				<img class="frame__img" src="/images/calidad.webp" alt="" loading="lazy" data-source="client" data-subject="acerca de" />
 			</button>
+			<span class="photo-badge" aria-hidden="true"><span class="photo-badge__dot"></span>Técnicas ecoamigables</span>
 		</div>
 	</div>
 </section>

@@ -1,0 +1,48 @@
+---
+// Sección nueva de beneficios (dic 2026, referencia karensadasi.com.mx: las 4 tarjetas blancas con
+// ícono, título y texto corto). Va después de la sección de Calidad (ver src/pages/index.astro).
+// Los textos salen de lo que ya dice la página (Calidad y Servicios), no son datos nuevos.
+// Estilos en src/styles/hdg.css (sección "5. beneficios").
+const benefits = [
+	{
+		icon: '🌱',
+		title: 'Técnicas Ecoamigables',
+		text: 'Protegemos el medio ambiente y la salud en cada servicio.',
+	},
+	{
+		icon: '👷',
+		title: 'Personal Capacitado',
+		text: 'Un equipo preparado para un servicio eficiente y confiable.',
+	},
+	{
+		icon: '🏢',
+		title: 'Todo Tipo de Espacios',
+		text: 'Industrias, oficinas y hogares, con soluciones para cada uno.',
+	},
+	{
+		icon: '📋',
+		title: 'Planes a tu Medida',
+		text: 'Programas personalizados de mantenimiento para tus espacios.',
+	},
+];
+---
+
+<section class="section benefits" id="beneficios" aria-labelledby="beneficios-h">
+	<div class="wrap">
+		<div class="section-head benefits__head">
+			<p class="eyebrow-tag">Beneficios</p>
+			<h2 id="beneficios-h">Lo que nos <span class="accent">distingue</span></h2>
+		</div>
+		<ul class="benefits__grid">
+			{
+				benefits.map((b) => (
+					<li class="benefit">
+						<span class="benefit__icon" aria-hidden="true">{b.icon}</span>
+						<h3 class="benefit__title">{b.title}</h3>
+						<p class="benefit__text">{b.text}</p>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</section>

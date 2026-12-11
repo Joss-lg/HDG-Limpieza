@@ -1,0 +1,872 @@
+/* ================================================================
+   hdg.css — estilos del rediseño de HDG Limpieza
+   Referencia que pidió el jefe: https://karensadasi.com.mx/
+   Este archivo se carga DESPUÉS de global.css (ver Layout.astro),
+   así que lo que pongamos aquí gana sobre lo anterior.
+   ================================================================ */
+
+/* ---------------------------------------------------------------- 1. tipografía
+   Títulos en Inter 800 (muy gruesa), como la referencia. Tamaños más
+   moderados: h2 hasta 60px (antes llegaba a 120px). */
+html:root {
+  --t-h2: clamp(32px, 2.6vw + 18px, 56px);
+  --t-h3: clamp(19px, 0.5vw + 16px, 22px);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+/* títulos de las tarjetas y de los capítulos: gruesos pero un poco menos */
+.card > h3,
+[data-moment="pinned-chapters"] .mo-pc__step h3 {
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+/* botones en negrita, como en la referencia */
+.btn {
+  font-weight: 700;
+}
+
+/* nombre de la empresa en el header */
+.hdr__name {
+  font: 800 15px / 1.2 var(--font-display);
+  letter-spacing: 0;
+}
+
+/* título del hero: grande pero ya no gigante (antes llegaba a 168px) */
+.hero--full h1 {
+  font-size: clamp(40px, 4.6vw + 12px, 76px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  max-width: 14ch;
+}
+
+/* textos grandes del pie de página */
+.closing__name {
+  font-weight: 800;
+  font-size: clamp(32px, 4.4vw, 72px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.closing__contact p {
+  font-weight: 600;
+  font-size: clamp(18px, 1.4vw + 8px, 26px);
+  letter-spacing: -0.01em;
+}
+
+/* ---------------------------------------------------------------- 2. header
+   Como la referencia: fondo blanco siempre visible, enlaces en mayúsculas y
+   negrita, y el botón tipo píldora "AGENDAR CITA" que abre WhatsApp. */
+.hdr__bg {
+  background: rgb(255 255 255 / 0.95);
+  box-shadow: 0 1px 0 rgb(22 40 60 / 0.08), 0 6px 20px rgb(22 40 60 / 0.06);
+}
+
+.hdr.is-top .hdr__bg {
+  opacity: 1;
+}
+
+.hdr__link {
+  color: var(--p-muted);
+  font: 700 13px / 1 var(--font-text);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: color 0.25s ease;
+}
+
+.hdr__link:hover,
+.hdr__link:focus-visible {
+  color: var(--p-accent);
+}
+
+/* el subrayado ahora es turquesa y más grueso */
+.hdr__link::after {
+  height: 2px;
+  bottom: 8px;
+  background: var(--p-accent);
+}
+
+/* botón píldora (header y menú de celular) */
+.hdr__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--p-ink);
+  color: #ffffff;
+  font: 700 13px / 1 var(--font-text);
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgb(22 40 60 / 0.18);
+  transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.hdr__pill:hover,
+.hdr__pill:focus-visible {
+  background: var(--p-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgb(24 120 144 / 0.3);
+}
+
+.wa-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: currentColor;
+}
+
+/* el botón del menú de celular: solo existe dentro del menú y va abajo de los enlaces */
+.hdr__menu-cta {
+  align-self: flex-start;
+  margin-top: var(--s-6);
+  height: 52px;
+  padding: 0 28px;
+  background: var(--p-accent);
+  font-size: 15px;
+}
+
+/* menú de celular: los enlaces grandes también en letra gruesa */
+.hdr__menu-label {
+  font-weight: 800;
+  font-size: clamp(34px, 9vw, 56px);
+  letter-spacing: -0.02em;
+}
+
+/* en escritorio grande el nombre cabe en una sola línea */
+@media (min-width: 1280px) {
+  .hdr__name {
+    max-width: none;
+  }
+}
+
+/* bajo 1024 el botón de la barra se oculta: en celular va dentro del menú */
+@media (max-width: 1023px) {
+  .hdr__bar .hdr__cta {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- 3. hero
+   Como la referencia: etiqueta arriba del título, segunda parte del título
+   en turquesa, dos botones redondeados y la línea de atención directa.
+   El frasco 3D se queda igual. */
+.hero__tag {
+  position: relative;
+  z-index: 3;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 calc(var(--s-2) * -1);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--p-accent);
+  color: #ffffff;
+  font: 700 12px / 1 var(--font-text);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 16px rgb(24 120 144 / 0.25);
+}
+
+/* la segunda parte del título en turquesa */
+.hero--full .hw--accent {
+  color: var(--p-accent);
+}
+
+.hero--full .hero__lead {
+  color: var(--p-muted);
+}
+
+.hero--full .hero__lead strong {
+  color: var(--p-ink);
+  font-weight: 700;
+}
+
+/* botones del hero: redondeados y en negrita */
+.hero__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+.hero__btns .btn {
+  height: 52px;
+  padding-inline: 28px;
+  border-radius: 12px;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  box-shadow: 0 8px 20px rgb(22 40 60 / 0.12);
+}
+
+/* "Ver servicios": blanco con borde azul marino (le gana al estilo de enlace subrayado del kit) */
+html .hero__btns .hero__btn-outline,
+html .hero__btns .hero__btn-outline:hover {
+  background: #ffffff;
+  color: var(--p-ink);
+  border: 2px solid var(--p-ink);
+  padding-inline: 28px;
+  text-decoration: none;
+}
+
+/* línea de atención directa, con un punto turquesa */
+.hero--full .hero__note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: calc(var(--s-2) * -1);
+  font-size: 14px;
+}
+
+.hero__note a {
+  color: var(--p-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hero__note a:hover {
+  color: var(--p-accent);
+}
+
+.hero__dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--p-accent);
+  box-shadow: 0 0 0 4px rgb(24 120 144 / 0.18);
+}
+
+/* ---------------------------------------------------------------- 4. calidad (About.astro)
+   Como la sección "¿Por qué elegirme?" de la referencia: etiqueta arriba del
+   título, parte del título en turquesa, lista con palomitas y etiqueta
+   blanca flotando sobre la foto. */
+
+/* etiqueta pequeña arriba de los títulos de sección (se reutiliza en otras secciones) */
+.eyebrow-tag,
+.section-head .eyebrow-tag {
+  margin-top: 0;
+  margin-bottom: var(--s-3);
+  color: var(--p-accent);
+  font: 800 13px / 1 var(--font-text);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* palabras del título en turquesa (se reutiliza en otras secciones) */
+h2 .accent {
+  color: var(--p-accent);
+}
+
+/* lista con palomitas: sin líneas separadoras, cada punto con su círculo turquesa */
+.ticks > li {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-4);
+  border-bottom: 0;
+}
+
+.ticks__icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgb(24 120 144 / 0.12);
+}
+
+.ticks__icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--p-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ticks .rows__name {
+  color: var(--p-ink);
+  font-weight: 500;
+}
+
+/* más aire entre la lista y el botón */
+#calidad .btn-row {
+  margin-top: var(--s-6);
+}
+
+/* botón principal redondeado (se reutiliza en otras secciones) */
+.btn.btn--round {
+  height: 52px;
+  padding-inline: 28px;
+  border-radius: 12px;
+  font-size: 15px;
+  box-shadow: 0 8px 20px rgb(24 120 144 / 0.25);
+}
+
+/* la foto con esquinas más redondas y sombra */
+#calidad .split__photo {
+  position: relative;
+  border-radius: 24px;
+  box-shadow: 0 24px 48px -24px rgb(22 40 60 / 0.45);
+}
+
+/* etiqueta blanca flotando abajo a la izquierda de la foto (con #calidad para ganarle al kit,
+   que pone position: relative a todo lo que va dentro del marco) */
+#calidad .split__photo .photo-badge {
+  position: absolute;
+  left: var(--s-5);
+  bottom: var(--s-5);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.92);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--p-ink);
+  font: 700 14px / 1 var(--font-text);
+  box-shadow: 0 8px 24px rgb(22 40 60 / 0.2);
+  pointer-events: none;
+}
+
+.photo-badge__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--p-accent);
+  box-shadow: 0 0 0 4px rgb(24 120 144 / 0.2);
+}
+
+/* ---------------------------------------------------------------- 5. beneficios (Benefits.astro, sección nueva)
+   Como las 4 tarjetas de la referencia: blancas, con ícono en un círculo,
+   título y texto corto, todo centrado. Al pasar el mouse suben un poco. */
+.benefits__head {
+  text-align: center;
+  margin-inline: auto;
+}
+
+.benefits__head > p {
+  margin-inline: auto;
+}
+
+.benefits__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-5);
+  margin: var(--s-7) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.benefit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-7) var(--s-5);
+  border: 1px solid rgb(22 40 60 / 0.06);
+  border-radius: 20px;
+  background: #ffffff;
+  text-align: center;
+  box-shadow: 0 10px 30px -18px rgb(22 40 60 / 0.35);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.benefit:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px -18px rgb(22 40 60 / 0.4);
+}
+
+.benefit__icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: var(--s-2);
+  border-radius: 50%;
+  background: rgb(24 120 144 / 0.1);
+  font-size: 30px;
+  line-height: 1;
+}
+
+.benefit__title {
+  margin: 0;
+  color: var(--p-accent);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.benefit__text {
+  margin: 0;
+  color: var(--p-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* tableta: 2 por fila; celular: 1 por fila */
+@media (max-width: 1023px) {
+  .benefits__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 559px) {
+  .benefits__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benefit,
+  .benefit:hover {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------- 6. servicios (Services.astro)
+   Encabezado centrado como en la referencia; tarjetas blancas con la foto
+   más baja, el número del servicio sobre la foto y el enlace para cotizar. */
+.services__head {
+  text-align: center;
+  margin-inline: auto;
+}
+
+.services__head > p {
+  margin-inline: auto;
+}
+
+.services__head > p:not(.eyebrow-tag) {
+  color: var(--p-muted);
+}
+
+/* la línea decorativa, centrada y más gruesa */
+.services__head .deco-line {
+  width: 64px;
+  height: 4px;
+  margin: var(--s-2) auto 0;
+  border-radius: 4px;
+  background: var(--p-accent);
+  transform-origin: center center;
+}
+
+/* tarjetas blancas con esquinas más redondas */
+#servicios .card.card--open.card--service {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 20px;
+}
+
+#servicios .card.card--service > .panel--top {
+  position: relative;
+  border-radius: 20px 20px 0 0;
+}
+
+/* la foto ya no mide 60% de la pantalla: un alto fijo, más parecido a la referencia */
+#servicios .panel {
+  --p-h: 320px;
+}
+
+@media (max-width: 639px) {
+  #servicios .panel {
+    --p-h: 240px;
+  }
+}
+
+/* el número del servicio (01, 02, 03) sobre la foto, arriba a la izquierda (con #servicios y .panel
+   para ganarle al kit, que pone position: relative a lo que va dentro del marco) */
+#servicios .panel .service__num {
+  position: absolute;
+  top: var(--s-4);
+  left: var(--s-4);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.92);
+  color: var(--p-accent);
+  font: 800 15px / 1 var(--font-text);
+  box-shadow: 0 6px 16px rgb(22 40 60 / 0.2);
+  pointer-events: none;
+}
+
+#servicios .card--service > h3 {
+  color: var(--p-ink);
+  font-weight: 800;
+}
+
+#servicios .card--service > p {
+  flex: 1;
+  padding-bottom: var(--s-4);
+  color: var(--p-muted);
+}
+
+/* enlace "Cotizar este servicio" al final de cada tarjeta */
+.service__link {
+  margin: 0 var(--s-5) var(--s-6);
+  align-self: flex-start;
+  color: var(--p-accent);
+  font: 800 14px / 1 var(--font-text);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  border-bottom: 2px solid rgb(24 120 144 / 0.25);
+  padding-bottom: 4px;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+.service__link:hover,
+.service__link:focus-visible {
+  color: var(--p-ink);
+  border-color: var(--p-ink);
+}
+
+/* ---------------------------------------------------------------- 7. ubicación (Contact.astro)
+   Como la sección "Ubicación Privilegiada" de la referencia: encabezado
+   centrado y una tarjeta blanca con los datos a la izquierda y el mapa de
+   Google a la derecha. */
+.location {
+  background: var(--p-bg);
+}
+
+.location__head {
+  text-align: center;
+  margin-inline: auto;
+}
+
+.location__head > p {
+  margin-inline: auto;
+}
+
+.location__head > p:not(.eyebrow-tag) {
+  color: var(--p-muted);
+}
+
+.location__card {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  margin-top: var(--s-7);
+  border: 1px solid rgb(22 40 60 / 0.06);
+  border-radius: 24px;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 24px 48px -28px rgb(22 40 60 / 0.4);
+}
+
+.location__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+  padding: clamp(28px, 3vw, 48px);
+}
+
+.location__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: start;
+}
+
+.location__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: rgb(24 120 144 / 0.1);
+}
+
+.location__icon svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--p-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.location__label {
+  margin: 0 0 4px;
+  color: var(--p-ink);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.location__text {
+  margin: 0;
+  color: var(--p-muted);
+  font-size: 15px;
+  font-style: normal;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+/* el correo es largo: se puede partir en celular */
+.location__mail {
+  overflow-wrap: anywhere;
+}
+
+.location__mail:hover {
+  color: var(--p-accent);
+}
+
+.location__big {
+  color: var(--p-ink);
+  font-size: clamp(22px, 1.4vw + 12px, 28px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.location__big:hover {
+  color: var(--p-accent);
+}
+
+.location__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-top: auto;
+}
+
+.location__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  padding: 0 24px;
+  border-radius: 12px;
+  font: 700 14px / 1 var(--font-text);
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+}
+
+.location__btn:hover {
+  transform: translateY(-2px);
+}
+
+.location__btn--main {
+  background: var(--p-accent);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgb(24 120 144 / 0.25);
+}
+
+.location__btn--main:hover {
+  background: var(--p-ink);
+}
+
+.location__btn--map {
+  border: 2px solid var(--p-ink);
+  color: var(--p-ink);
+}
+
+.location__btn--map:hover {
+  background: var(--p-ink);
+  color: #ffffff;
+}
+
+.location__map {
+  min-height: 460px;
+  background: var(--p-surface);
+}
+
+.location__map iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 460px;
+  border: 0;
+}
+
+/* tableta y celular: los datos arriba y el mapa abajo */
+@media (max-width: 1023px) {
+  .location__card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .location__map,
+  .location__map iframe {
+    min-height: 340px;
+  }
+}
+
+@media (max-width: 559px) {
+  .location__btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .location__btn,
+  .location__btn:hover {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- 8. footer (Footer.astro)
+   Como el pie de la referencia: azul marino, compacto, con logo, menú,
+   contacto y redes, y abajo la línea del copyright. */
+html footer.site-footer {
+  position: relative;
+  min-height: 0;
+  padding: clamp(48px, 6vw, 80px) 0 var(--s-6);
+  background: var(--p-inv-bg);
+  color: #ffffff;
+}
+
+.site-footer__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+  gap: var(--s-7) var(--s-6);
+  align-items: start;
+}
+
+.site-footer__logo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-4);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.site-footer .brand-logo--lg {
+  width: 72px;
+  height: 72px;
+}
+
+.site-footer__name {
+  max-width: 16em;
+  font: 800 16px / 1.25 var(--font-display);
+}
+
+.site-footer__about {
+  max-width: 34ch;
+  margin: var(--s-5) 0 0;
+  color: rgb(255 255 255 / 0.7);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.site-footer__title {
+  margin: 0 0 var(--s-4);
+  color: #8fd0e0;
+  font: 800 13px / 1 var(--font-text);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.site-footer__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-style: normal;
+  color: rgb(255 255 255 / 0.8);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.site-footer__list a {
+  color: rgb(255 255 255 / 0.8);
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.site-footer__list a:hover,
+.site-footer__list a:focus-visible {
+  color: #ffffff;
+}
+
+/* el correo es largo: se puede partir */
+.site-footer__mail {
+  overflow-wrap: anywhere;
+}
+
+.site-footer__socials {
+  display: flex;
+  gap: var(--s-3);
+}
+
+.site-footer__social {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.1);
+  color: #ffffff;
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.site-footer__social:hover,
+.site-footer__social:focus-visible {
+  background: var(--p-accent);
+  transform: translateY(-2px);
+}
+
+.site-footer__social svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.site-footer__bottom {
+  margin-top: var(--s-7);
+  padding-top: var(--s-5);
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+}
+
+.site-footer__bottom p {
+  margin: 0;
+  color: rgb(255 255 255 / 0.6);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* tableta: marca arriba a todo lo ancho y tres columnas abajo; celular: una columna */
+@media (max-width: 1023px) {
+  .site-footer__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .site-footer__brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 639px) {
+  .site-footer__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* espacio para que el botón fijo de teléfono no tape el copyright */
+  .site-footer__bottom {
+    padding-bottom: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-footer__social:hover {
+    transform: none;
+  }
+}

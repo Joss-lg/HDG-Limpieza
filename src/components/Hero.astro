@@ -22,8 +22,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+// Rediseño (dic 2026, referencia karensadasi.com.mx): etiqueta arriba del título, la segunda parte del
+// título en turquesa (desde la palabra 3), dos botones ("COTIZAR" abre WhatsApp y "Ver servicios" baja a
+// #servicios) y una línea de atención directa con el teléfono. El frasco 3D se queda igual.
+// Estilos en src/styles/hdg.css (sección "3. hero").
 const title = 'Profesionales en saneamiento y mantenimiento ambiental';
 const words = title.split(' ');
+const accentFrom = 2; // "saneamiento y mantenimiento ambiental" va en turquesa
+const whatsapp = 'https://wa.me/525580360457?text=' + encodeURIComponent('Hola, me gustaría cotizar un servicio de limpieza');
 
 const modelsDir = path.join(process.cwd(), 'public', 'models');
 const modelFile = fs.existsSync(modelsDir) ? fs.readdirSync(modelsDir).find((f) => /\.(glb|gltf)$/i.test(f)) : undefined;
@@ -38,15 +44,23 @@ const modelUrl = modelFile ? `/models/${modelFile}` : '';
 		<canvas class="hero__canvas" aria-hidden="true"></canvas>
 		<div class="wrap">
 			<div class="hero-text hero__content">
-				<h1 id="hero-h">{words.map((w, i) => (<><span class="hwm"><span class="hw">{w}</span></span>{i < words.length - 1 ? ' ' : ''}</>))}</h1>
-				<p class="hero__lead">Comprometidos con la calidad y el cuidado ambiental en cada servicio</p>
-				<div class="btn-row">
-					<a class="btn btn--primary" href="#calidad"
-						>Conoce más<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"
+				<p class="hero__tag">Limpieza profesional <span aria-hidden="true">✨</span></p>
+				<h1 id="hero-h">{words.map((w, i) => (<><span class="hwm"><span class={i >= accentFrom ? 'hw hw--accent' : 'hw'}>{w}</span></span>{i < words.length - 1 ? ' ' : ''}</>))}</h1>
+				<p class="hero__lead">
+					Comprometidos con la <strong>calidad</strong> y el <strong>cuidado ambiental</strong> en cada servicio.
+				</p>
+				<div class="btn-row hero__btns">
+					<a class="btn btn--primary" href={whatsapp} target="_blank" rel="noopener"
+						>COTIZAR<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"
 							><path class="m-arrow__stem" d="M1 6h8"></path><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"></path></svg
 						></a
 					>
+					<a class="btn btn--secondary hero__btn-outline" href="#servicios">Ver servicios</a>
 				</div>
+				<p class="hero__lead hero__note">
+					<span class="hero__dot" aria-hidden="true"></span>Atención directa:
+					<a href="tel:+525580360457">55 8036 0457</a>
+				</p>
 			</div>
 		</div>
 	</div>

@@ -1,21 +1,75 @@
 ---
-// Sección 3 en la banda oscura (azul marino de la paleta): los datos de contacto en grande, exactamente
-// como los dio el cliente, y en la otra columna hero.webp (pedido por el cliente: una sección con poco
-// texto va acompañada de una imagen; hero.webp era la única foto que aparecía una sola vez).
+// Sección 3: Ubicación y contacto.
+// Rediseño (dic 2026, referencia karensadasi.com.mx, sección "Ubicación Privilegiada"): encabezado centrado
+// y una tarjeta blanca con dos columnas: a la izquierda la dirección, el teléfono y el correo (con íconos)
+// y el botón "SOLICITAR COTIZACIÓN" (WhatsApp) y "Abrir en Google Maps"; a la derecha el mapa de Google.
+// Los datos de contacto son los mismos que ya tenía la página, tal como los dio el cliente.
+// Antes era la banda azul marino con la dirección en letras gigantes y la foto hero.webp.
+// Se queda id="contacto" porque el enlace "Contacto" del header lleva aquí.
+// Estilos en src/styles/hdg.css (sección "7. ubicación").
+const address = 'Calle 32 N° 15, cp. 57210 Cd. Nezahualcoyotl';
+const mapQuery = encodeURIComponent('Calle 32 15, 57210 Ciudad Nezahualcóyotl, Estado de México');
+const mapEmbed = `https://www.google.com/maps?q=${mapQuery}&output=embed`;
+const mapLink = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+const whatsapp = 'https://wa.me/525580360457?text=' + encodeURIComponent('Hola, me gustaría solicitar una cotización');
 ---
 
-<section class="section ground-inverse" id="contacto" aria-labelledby="contacto-h">
-	<div class="wrap grid grid--top contact">
-		<div class="span-7 contact__text">
-			<h2 id="contacto-h">Servicios integrales de mantenimiento y limpieza</h2>
-			<address class="contact-lines">
-				<p class="contact-lines__address">Calle 32 N° 15, cp. 57210 Cd. Nezahualcoyotl</p>
-				<p><a class="link" href="tel:+525580360457">+52 55 8036 0457</a></p>
-				<p><a class="link" href="mailto:contacto@mantenimientoylimpiezahgd.com">contacto@mantenimientoylimpiezahgd.com</a></p>
-			</address>
+<section class="section location" id="contacto" aria-labelledby="contacto-h">
+	<div class="wrap">
+		<div class="section-head location__head">
+			<p class="eyebrow-tag">Contacto</p>
+			<h2 id="contacto-h">Nuestra <span class="accent">ubicación</span></h2>
+			<p>Servicios integrales de mantenimiento y limpieza. Escríbenos o llámanos y con gusto te atendemos.</p>
 		</div>
-		<div class="frame frame--photo contact__photo span-5 start-8">
-			<img class="frame__img" src="/images/hero.webp" alt="" loading="lazy" data-source="client" data-subject="contacto" />
+
+		<div class="location__card">
+			<div class="location__info">
+				<div class="location__item">
+					<span class="location__icon" aria-hidden="true">
+						<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>
+					</span>
+					<div>
+						<h3 class="location__label">Dirección</h3>
+						<address class="location__text">{address}</address>
+					</div>
+				</div>
+
+				<div class="location__item">
+					<span class="location__icon" aria-hidden="true">
+						<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"></path></svg>
+					</span>
+					<div>
+						<h3 class="location__label">Teléfono</h3>
+						<a class="location__big" href="tel:+525580360457">+52 55 8036 0457</a>
+					</div>
+				</div>
+
+				<div class="location__item">
+					<span class="location__icon" aria-hidden="true">
+						<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3.5 6.5 12 13l8.5-6.5"></path></svg>
+					</span>
+					<div>
+						<h3 class="location__label">Correo</h3>
+						<a class="location__text location__mail" href="mailto:contacto@mantenimientoylimpiezahgd.com"
+							>contacto@mantenimientoylimpiezahgd.com</a
+						>
+					</div>
+				</div>
+
+				<div class="location__btns">
+					<a class="location__btn location__btn--main" href={whatsapp} target="_blank" rel="noopener">SOLICITAR COTIZACIÓN</a>
+					<a class="location__btn location__btn--map" href={mapLink} target="_blank" rel="noopener">Abrir en Google Maps</a>
+				</div>
+			</div>
+
+			<div class="location__map">
+				<iframe
+					src={mapEmbed}
+					title="Mapa de la ubicación de Mantenimiento y Limpieza HGD"
+					loading="lazy"
+					referrerpolicy="no-referrer-when-downgrade"
+					allowfullscreen></iframe>
+			</div>
 		</div>
 	</div>
 </section>

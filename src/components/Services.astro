@@ -3,6 +3,10 @@
 // panel ampliable (Lightbox.astro) con el título y el texto de la tarjeta; al pasar el cursor suben 6px, la foto hace zoom y crece la sombra (pedido por el cliente).
 // Bajo el título, una línea decorativa del color de acento que se dibuja al entrar en pantalla (sin texto).
 // Fotos: public/images/industrial.webp, saneamiento.webp, residencial.webp
+// Rediseño (dic 2026, referencia karensadasi.com.mx): encabezado centrado con la etiqueta "Servicios" y parte
+// del título en turquesa; tarjetas blancas con la foto más baja, una etiqueta con el número del servicio sobre
+// la foto y al final el enlace "Cotizar este servicio", que abre WhatsApp con el nombre del servicio.
+// Estilos nuevos en src/styles/hdg.css (sección "6. servicios").
 const services = [
 	{
 		id: 'srv-industrial',
@@ -23,12 +27,17 @@ const services = [
 		img: '/images/residencial.webp',
 	},
 ];
+
+// enlace de WhatsApp con el nombre del servicio ya escrito en el mensaje
+const whatsapp = (service: string) =>
+	'https://wa.me/525580360457?text=' + encodeURIComponent(`Hola, me gustaría cotizar el servicio de ${service}`);
 ---
 
 <section class="section ground-surface" id="servicios" aria-labelledby="servicios-h">
 	<div class="wrap">
-		<div class="section-head">
-			<h2 id="servicios-h">Compromiso con la excelencia y el cuidado ambiental</h2>
+		<div class="section-head services__head">
+			<p class="eyebrow-tag">Servicios</p>
+			<h2 id="servicios-h">Compromiso con la excelencia y el <span class="accent">cuidado ambiental</span></h2>
 			<span class="deco-line" aria-hidden="true"></span>
 			<p>
 				Descubre nuestra amplia gama de servicios especializados en limpieza y saneamiento, garantizando siempre la
@@ -37,15 +46,19 @@ const services = [
 		</div>
 		<div class="grid">
 			{
-				services.map((s) => (
+				services.map((s, i) => (
 					<article class="card card--open card--service span-4">
 						<div class="panel panel--top">
 							<button class="lb-trigger" type="button" aria-labelledby={s.id} data-lb-title={s.id} data-lb-text={`${s.id}-p`}>
 								<img class="frame__img" src={s.img} alt="" loading="lazy" data-source="client" data-subject={s.title} />
 							</button>
+							<span class="service__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
 						</div>
 						<h3 id={s.id}>{s.title}</h3>
 						<p id={`${s.id}-p`}>{s.text}</p>
+						<a class="service__link" href={whatsapp(s.title)} target="_blank" rel="noopener">
+							Cotizar este servicio<span aria-hidden="true"> →</span>
+						</a>
 					</article>
 				))
 			}

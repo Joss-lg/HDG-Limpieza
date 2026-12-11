@@ -4,10 +4,13 @@
   El kit (system.css, system.js, motion, layout, moments) está copiado en public/assets/ y se carga
   tal cual, como archivos planos: no se edita.
   Paleta: los colores del logo del cliente por `start.mjs brand` (fondo #f7f7f4, tinta #16283c, acento
-  #187890). Tipografía elegida por el cliente: Instrument Serif para títulos e Inter (400 y 500) para
-  texto, botones y navegación, desde Google Fonts con display=swap.
+  #187890).
+  Rediseño (dic 2026, pedido por el jefe, con la página de referencia karensadasi.com.mx): títulos en
+  Inter muy gruesa (800) en lugar de Instrument Serif. Los estilos nuevos van en src/styles/hdg.css, que
+  se carga después de global.css para que sus reglas ganen.
 */
 import '../styles/global.css';
+import '../styles/hdg.css';
 
 const title = 'MANTENIMIENTO Y LIMPIEZA HGD, S.A. DE C.V.';
 const description = 'Comprometidos con la calidad y el cuidado ambiental en cada servicio';
@@ -35,7 +38,7 @@ const description = 'Comprometidos con la calidad y el cuidado ambiental en cada
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
-			href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap"
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
 			rel="stylesheet"
 		/>
 		<link rel="stylesheet" href="/assets/system.css" />
@@ -49,9 +52,9 @@ const description = 'Comprometidos con la calidad y el cuidado ambiental en cada
 				--p-accent: #187890; --p-accent-ink: #f7f7f4; --p-action: #187890; --p-action-ink: #f7f7f4;
 				--p-inv-bg: #16283c; --p-inv-surface: #233448; --p-inv-ink: #f7f7f4; --p-inv-muted: #9aa2aa;
 				--p-inv-accent: #f7f7f4; --p-inv-accent-ink: #16283c; --p-inv-action: #f7f7f4; --p-inv-action-ink: #16283c;
-				--font-display: "Instrument Serif", Georgia, serif;
+				--font-display: "Inter", system-ui, sans-serif;
 				--font-text: "Inter", system-ui, sans-serif;
-				--display-weight: 400;
+				--display-weight: 800;
 				--display-tracking: -0.02em;
 				--display-tracking-xl: -0.03em;
 				--ly-scale: 1.06;
